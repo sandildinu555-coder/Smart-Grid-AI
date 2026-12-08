@@ -1,4 +1,4 @@
-# Smart Grid Project – Project Plan
+# Smart Grid AI – Project Plan
 
 > The project brief: what Dream City is, how its grid brain works, the maths behind it and how the code is organised. It is the source of truth for what is being built and how the work is done. Read all of it before touching any code.
 

@@ -1,4 +1,4 @@
-# Dream City: a walkthrough of the build
+# Smart Grid AI: a walkthrough of the build
 
 This is the guide to everything built on the night of 23–24 November 2026, in the order it was built. Sandil chose *build first, learn the next day*. So each step below is written to be learned from cold:
 

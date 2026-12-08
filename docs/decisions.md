@@ -1291,3 +1291,13 @@ More clouds: less solar, and the reactor makes the difference. Hotter: more air 
 - **The two saved models were re-labelled, not retrained.** A pickled `.joblib` file stores each object's class by its module address, so the old files asked for `smart_grid.grid_brain.nuclear_forecast` and `smart_grid.virtual_city_engine.demand_model`. A one-time script loaded each original with the old address mapped to the new one and saved it again. Same weights: the fingerprint before and after (every forecast and demand prediction, and a hash of every weight) is exactly equal. `weather_lstm.pt` stores plain tensors only, so it needed nothing.
 - **Install:** `pyproject.toml` now builds with hatchling and lists the three packages, so `pip install -e .` writes no `*.egg-info` folder into the project. `import smart_grid` now fails, so nothing can quietly use the old package.
 - **Proof that nothing else changed (`Desktop/reorg_check/`, outside the repo):** every test passed before and after (matched by name through the move table); the fingerprint of the city in REPLAY, both LIVE weather generators, the demand MLP and the nuclear forecaster is exactly equal; the nine stress tests give byte-for-byte the same logs, scorecards and figures; seeded screenshots of the City, Graphs and Control Panel tabs are equal pixel for pixel.
+
+## 2026-12-07 · The project is called Smart Grid AI
+
+**Decision:** The whole project is named **Smart Grid AI**. The GitHub repository becomes `Smart-Grid-AI` (was `AI-Smart-Grid-Simulator`; GitHub names cannot contain spaces). The README (title, clone link, and the folder map, which shows `Smart-Grid-AI/` because that is the folder a fresh clone creates), `pyproject.toml` (`name = "smart-grid-ai"`), the brief's and the walkthrough's titles, the app's window title and `--help` text, and the report PDF use the new name. **Dream City** now names only the virtual town (`dream_city/`).
+
+**Why:** The report's new introduction presents the project as the Smart Grid AI: one name in every place.
+
+**Rejected:** Renaming the laptop folder `Smart Grid Simulator/`: `.venv` and PyCharm point at that path, so the brief's folder map and the comments in each `folders.py` keep that name. Changing the on-screen `DREAM CITY` label in the app: it names the town shown on the map.
+
+**Note:** `.venv` still lists the package as `smart-grid`, because it was installed before the rename. Imports do not depend on that name. To refresh it: `pip uninstall smart-grid`, then `pip install -e .`.

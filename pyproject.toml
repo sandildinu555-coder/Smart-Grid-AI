@@ -7,9 +7,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "smart-grid"
+name = "smart-grid-ai"
 version = "0.1.0"
-description = "Dream City: an AI smart grid simulator for a Houston suburb"
+description = "Smart Grid AI: an AI smart grid simulator for a Houston suburb"
 requires-python = ">=3.12"
 
 # The project's three parts, each a package at the top of the project folder.

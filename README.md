@@ -1,4 +1,4 @@
-# Dream City: an AI-run smart grid for a Houston suburb
+# Smart Grid AI: an AI-run smart grid for a Houston suburb
 
 Dream City is a SimCity-style simulation of a small town near Houston, Texas, with an AI that runs its
 electricity grid.
@@ -36,11 +36,11 @@ Run every command from the project folder, in PowerShell.
 **Step 1: get the code**
 
 ```powershell
-git clone https://github.com/sandildinu555-coder/AI-Smart-Grid-Simulator.git
+git clone https://github.com/sandildinu555-coder/Smart-Grid-AI.git
 ```
 
 ```powershell
-cd AI-Smart-Grid-Simulator
+cd Smart-Grid-AI
 ```
 
 **Step 2: create a virtual environment and install**
@@ -174,7 +174,7 @@ breaks this rule.
 ## 4. Project layout
 
 ```
-Smart Grid Simulator/
+Smart-Grid-AI/
 ├── app.py              start the app: python app.py
 ├── dream_city/         the town and its power machines
 │   ├── settings/       city.yaml, dataset.yaml, solar.yaml: the town's numbers

@@ -1,4 +1,4 @@
-"""Dream City: a Houston suburb on a smart grid. Run:  python app.py
+"""Smart Grid AI: Dream City, a Houston suburb on a smart grid. Run:  python app.py
 
 The Pygame window only draws. Everything it shows comes from the engine side
 (dream_city/, smart_grid_ai/, bridge/control_room/): the Virtual City Engine (weather, every house tile's demand,
@@ -252,7 +252,7 @@ def main(max_frames=None, screenshot=None, view="city", select=None, start=None,
     screen = pygame.display.set_mode(
         (WINDOW_WIDTH, WINDOW_HEIGHT)
     )
-    pygame.display.set_caption("Dream City — Houston smart grid")
+    pygame.display.set_caption("Smart Grid AI — Dream City, Houston")
 
     frame_clock = pygame.time.Clock()
 
@@ -760,7 +760,7 @@ def main(max_frames=None, screenshot=None, view="city", select=None, start=None,
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Dream City: a Houston suburb on a smart grid.")
+    parser = argparse.ArgumentParser(description="Smart Grid AI: Dream City, a Houston suburb on a smart grid.")
     parser.add_argument("--frames", type=int, default=None,
                         help="quit after this many frames (a quick start-up check)")
     parser.add_argument("--screenshot", help="save the last frame to this image file")
