@@ -11,6 +11,9 @@ holds the grid at 60 Hz and rides through faults without a blackout.
 The town runs on **real data**: hourly Houston weather (NASA POWER) and electricity use (ERCOT) for
 2022–2024. It can also generate new, realistic weather for any year.
 
+**Project Guide, for general readers:** [Smart-Grid-AI-Project-Guide.pdf](docs/Smart-Grid-AI-Project-Guide.pdf) explains the whole
+project in plain language. No background in engineering or computer science is needed.
+
 ![The city with the live grid panel](docs/screenshots/city_grid_panel.png)
 
 ---
@@ -198,7 +201,7 @@ Smart-Grid-AI/
 │   ├── screens/        the Graphs tab, the Control Panel, the CONTROLS window (Pygame)
 │   ├── stress_test_results/   the stress-test report, logs and figures
 │   └── tests/
-└── docs/               the project brief, design decisions, a guided walkthrough
+└── docs/               the Project Guide (PDF), the project brief, design decisions, a guided walkthrough
 ```
 
 Every folder with Python code has an `__init__.py` that lists what each file does: open it first when
@@ -260,6 +263,7 @@ The five commands in [Quick start, step 3](#1-quick-start) rebuild the data and 
 
 | Document | What it covers |
 | --- | --- |
+| [docs/Smart-Grid-AI-Project-Guide.pdf](docs/Smart-Grid-AI-Project-Guide.pdf) | the Project Guide: the whole project explained for general readers, no background needed |
 | [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) | the project brief: the goals, the city, the maths and the rules |
 | [docs/walkthrough.md](docs/walkthrough.md) | a guided tour of how the town was built, step by step, with questions and exercises |
 | [docs/decisions.md](docs/decisions.md) | every design decision and the reason for it |
