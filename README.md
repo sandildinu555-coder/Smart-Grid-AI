@@ -1,20 +1,41 @@
-# Smart Grid AI: an AI-run smart grid for a Houston suburb
+# Smart Grid AI: keeping a solar-powered grid stable
 
-Dream City is a SimCity-style simulation of a small town near Houston, Texas, with an AI that runs its
-electricity grid.
+In the era of AI, the demand for electricity is rising rapidly, putting increasing pressure on our
+power grids. While thinking about a solution, I asked myself a simple question: Why can't
+we have solar panels on every home? Solar energy is renewable, cost-effective, environmentally
+friendly, and widely accessible.
+
+However, I soon realized that there was another challenge: maintaining grid stability. Increasing
+our dependence on solar energy reduces grid inertia. In simple terms, grid inertia is the stored
+rotational energy in traditional spinning turbines that helps maintain the stability of the power
+grid when electricity supply and demand fluctuate. Conventional solar panels do not naturally
+provide this inertia.
+
+In other words, the solution to one problem created another.
+
+This led me to develop **Smart Grid AI**, an AI-powered system that uses historical electricity
+consumption and weather data to predict energy demand and solar power generation, automatically
+manage energy distribution, and maintain grid stability while maximizing the use of renewable
+energy.
+
+Smart Grid AI is designed to run a real power system. To test it properly, I would need access to a
+real power grid, which I don't have. So I created **Dream City**, a SimCity-style simulation of a
+small town near Houston, Texas, and put Smart Grid AI in charge of its electricity grid.
+
+![The city with the live grid panel](docs/screenshots/city_grid_panel.png)
+
+I built Dream City on **real data**: hourly Houston weather (NASA POWER) and electricity use (ERCOT)
+for 2022–2024. It can also generate new, realistic weather for any year.
 
 The town has 2,000 homes with rooftop solar, a hospital, a police station, a school, a town hall, a
 shopping mall and a growing AI data center. Its power comes from a nuclear plant of two small modular
-reactors, with flywheels and a battery as backup. Every second, the AI keeps supply equal to demand,
-holds the grid at 60 Hz and rides through faults without a blackout.
-
-The town runs on **real data**: hourly Houston weather (NASA POWER) and electricity use (ERCOT) for
-2022–2024. It can also generate new, realistic weather for any year.
+reactors, with flywheels and a battery to keep the grid steady. The flywheels stand in for the
+inertia that solar panels lack: they store spinning energy and push it into the grid the moment the
+frequency starts to fall. Every second, the AI keeps supply equal to demand, holds the grid at 60 Hz
+and rides through faults without a blackout.
 
 **Project Guide, for general readers:** [Smart-Grid-AI-Project-Guide.pdf](docs/Smart-Grid-AI-Project-Guide.pdf) explains the whole
 project in plain language. No background in engineering or computer science is needed.
-
-![The city with the live grid panel](docs/screenshots/city_grid_panel.png)
 
 ---
 
@@ -28,12 +49,14 @@ project in plain language. No background in engineering or computer science is n
 6. [Running the tests](#6-running-the-tests)
 7. [All commands](#7-all-commands)
 8. [Learn more](#8-learn-more)
+9. [License](#9-license)
 
 ---
 
 ## 1. Quick start
 
-You need **Windows**, **Python 3.12** and an internet connection (the first step downloads about 125 MB).
+You need **Windows**, **Python 3.12** and an internet connection: step 2 downloads the Python libraries
+and step 3 downloads about 125 MB of weather and electricity data.
 Run every command from the project folder, in PowerShell.
 
 **Step 1: get the code**
@@ -54,6 +77,13 @@ python -m venv .venv
 
 ```powershell
 .venv\Scripts\activate
+```
+
+If PowerShell says *running scripts is disabled on this system*, run this once (answer **Y** if it
+asks), then run the line above again:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
 ```powershell
@@ -272,3 +302,10 @@ The five commands in [Quick start, step 3](#1-quick-start) rebuild the data and 
 | [bridge/stress_test_results/stress_test_report.md](bridge/stress_test_results/stress_test_report.md) | how the AI handles nine stress tests |
 
 **Built with:** Python, Pygame, NumPy, pandas, pvlib, scikit-learn, PyTorch, Matplotlib and pytest.
+
+---
+
+## 9. License
+
+Smart Grid AI is released under the [MIT License](LICENSE): you may use, change and share the code, as
+long as you keep the copyright and license notice with it.
