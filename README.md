@@ -299,6 +299,7 @@ The five commands in [Quick start, step 3](#1-quick-start) rebuild the data and 
 | [docs/decisions.md](docs/decisions.md) | every design decision and the reason for it |
 | [dream_city/data_to_train_the_city/README.md](dream_city/data_to_train_the_city/README.md) | the dataset: every column, source and convention |
 | [smart_grid_ai/nuclear_forecaster/report/forecast_report.md](smart_grid_ai/nuclear_forecaster/report/forecast_report.md) | how the forecaster was chosen, and how well it does on 2024 |
+| [notebooks/smart_grid_analysis.ipynb](notebooks/smart_grid_analysis.ipynb) | a Jupyter notebook: the data in xarray, the forecaster's 2024 results, and a test of a CUSUM fault detector, all run on the project's own code |
 | [bridge/stress_test_results/stress_test_report.md](bridge/stress_test_results/stress_test_report.md) | how the AI handles nine stress tests |
 
 **Built with:** Python, Pygame, NumPy, pandas, pvlib, scikit-learn, PyTorch, Matplotlib and pytest.
