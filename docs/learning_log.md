@@ -43,7 +43,7 @@ Newest at the bottom. Design choices and their reasons are in `docs/decisions.md
 
 ## How to change the data center later
 
-Every number lives in `config/city.yaml` under `data_center:`. The code (`src/smart_grid/virtual_city_engine/data_center.py`) reads them; change the YAML, never the code.
+Every number lives in `dream_city/settings/city.yaml` under `data_center:`. The code (`dream_city/electricity_use/data_center_power.py`) reads them; change the YAML, never the code.
 
 Keep in mind three rules:
 - data_center_kw = IT × PUE;
@@ -71,7 +71,7 @@ Keep in mind three rules:
 - **PUE at 44.65 °C** stays **1.3074**, because PUE doesn't depend on how big IT is.
 - **`data_center_kw` at 44.65 °C** = 50,000 × 1.3074 = **65,370.7 kW**, up from 39,222.4 kW at 30 MW.
 - **Nothing in the CSV changes:** it only holds 2022–2024, and the app's clock stays inside those years, so 2026 isn't used yet.
-- **Tests:** `test_capacity_by_year_and_a_missing_year_is_an_error` expects 30,000 for 2026; change it to 50,000.
+- **Tests:** `test_capacity_by_year_and_a_year_before_the_data_center_is_an_error` expects 30,000 for 2026; change it to 50,000.
 
 ### Worked example 2: carnot_fraction 0.5 → 0.6
 
@@ -84,10 +84,10 @@ Keep in mind three rules:
 ### After a change: re-run, in this order
 
 ```powershell
-python scripts/build_dataset.py
+python dream_city/data_to_train_the_city/build_dataset.py
 ```
 ```powershell
-python scripts/validate_dataset.py
+python dream_city/data_to_train_the_city/validate_dataset.py
 ```
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
@@ -97,13 +97,13 @@ python scripts/validate_dataset.py
 2. **`validate_dataset.py`** should give exactly the same results: it compares `town_kw`, which doesn't include the data center, with ERCOT.
 3. **`pytest`.** These tests check exact numbers and need their expected values updated after a change:
 
-| Test (in `tests/virtual_city_engine/test_data_center.py`) | Checks | Breaks if you change |
+| Test (in `dream_city/tests/test_data_center_power.py`) | Checks | Breaks if you change |
 | --- | --- | --- |
 | `test_free_cooling_leaves_only_the_fixed_overheads` | PUE 1.09 at 0 °C and 13 °C | any `*_fraction`; `chiller_target_c` or `approach_c` (13 °C may stop being free cooling) |
 | `test_the_hottest_hour_in_the_data` | 13,074 kW and PUE 1.31 at 44.65 °C | any setting except capacity |
 | `test_the_first_row_by_hand` | COP 16.4306 and 11,508.62 kW | any setting except capacity |
 | `test_one_number_in_one_number_out_and_arrays_stay_arrays` | COP [inf, 16.43, 4.60] | `chiller_target_c`, `approach_c`, `carnot_fraction` |
-| `test_capacity_by_year_and_a_missing_year_is_an_error` | 10,000 for 2022, 20,000 for 2024, 15,000 / 30,000 for 2023 / 2026 | `it_capacity_kw_by_year` |
+| `test_capacity_by_year_and_a_year_before_the_data_center_is_an_error` | 10,000 for 2022, 20,000 for 2024, 15,000 / 30,000 for 2023 / 2026 | `it_capacity_kw_by_year` |
 | `test_the_first_row` | the CSV's 11,508.62 and 14,731.7 kW | any setting (after the rebuild) |
 | `test_pue_never_falls_as_it_gets_hotter` | PUE never falls; PUE at 50 °C is above 1.3 | only if PUE at 50 °C drops to 1.3 or below |
 | `test_the_temperature_slider_moves_the_data_center` | PUE above 1.25 at 40 °C | only if that PUE drops to 1.25 or below |
@@ -128,7 +128,7 @@ cop = np.where(lift <= 0, np.inf, carnot)            # 8
 return float(cop) if cop.ndim == 0 else cop          # 9
 ```
 
-1. **Read the numbers** from `config/city.yaml`, so nothing is hard-coded.
+1. **Read the numbers** from `dream_city/settings/city.yaml`, so nothing is hard-coded.
 2. **Turn the input into a NumPy array**, so the same code works for one temperature or a whole year of them.
 3. **The air the condenser actually feels:** the outdoor temperature plus the approach (5 °C).
 4. **The lift:** how far "uphill" the chiller must pump heat, from the 18 °C water to that hot air. A *difference* of temperatures is the same in °C and in kelvin.
