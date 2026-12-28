@@ -3,17 +3,18 @@
 ## Contents
 
 1. [What is Smart Grid AI](#1-what-is-smart-grid-ai)
-2. [Quick start](#2-quick-start)
-3. [Using the app](#3-using-the-app)
-4. [The models: what I chose and why](#4-the-models-what-i-chose-and-why)
-5. [The dataset](#5-the-dataset)
-6. [How it works](#6-how-it-works)
-7. [Project layout](#7-project-layout)
-8. [Where to change things](#8-where-to-change-things)
-9. [Tests](#9-tests)K
-10. [All commands](#10-all-commands)
-11. [Learn more](#11-learn-more)
-12. [License](#12-license)
+2. [How I built this](#2-how-i-built-this)
+3. [Quick start](#3-quick-start)
+4. [Using the app](#4-using-the-app)
+5. [The models: what I chose and why](#5-the-models-what-i-chose-and-why)
+6. [The dataset](#6-the-dataset)
+7. [How it works](#7-how-it-works)
+8. [Project layout](#8-project-layout)
+9. [Where to change things](#9-where-to-change-things)
+10. [Tests](#10-tests)
+11. [All commands](#11-all-commands)
+12. [Learn more](#12-learn-more)
+13. [License](#13-license)
 
 ---
 #========================================================================================================================================================================
@@ -59,7 +60,58 @@ project in plain language. No background in engineering or computer science is n
 
 ---
 #========================================================================================================================================================================
-## 2. Quick start
+## 2. How I built this
+#========================================================================================================================================================================
+
+Claude Code, an AI coding assistant, wrote most of the code from my plans.
+
+### 1. Project design and architecture (Me)
+
+I came up with the idea, planned the system design, and split the work into stages. My software
+architecture keeps the simulation (Dream City) and the controller (Smart Grid AI) apart. The data flow is
+simple: meter readings and weather forecasts one way, commands the other.
+
+For the simulation design, I set the town's size (2,000 homes), its buildings, how it makes and stores
+power, the app's three tabs, and how the grid should behave on normal days and during faults.
+
+---
+
+### 2. Building the dataset (Me)
+
+I designed the dataset structure and wrote Python scripts to collect historical weather and electricity consumption data from NASA POWER and ERCOT. 
+Using pandas and NumPy, I cleaned the data, handled daylight saving time inconsistencies, and aggregated 15-minute electricity consumption records into hourly intervals. 
+I then used proportional scaling based on U.S. EIA energy consumption benchmarks to adapt the electricity load profiles to Dream City’s 2,000 households and commercial and public buildings. 
+Finally, I implemented validation checks to ensure the dataset was consistent and suitable for simulation and model training.
+([build_dataset.py](dream_city/data_to_train_the_city/build_dataset.py)).
+
+---
+
+### 3. Rule-based control algorithm (Me + Claude Code)
+
+Before its code existed, I planned the decision logic as pseudocode-like steps: what to do with a surplus,
+a shortage or a fault, and who is cut first. Claude Code translated them into Python. I reviewed the
+result against my design with tests of its main rules, nine stress tests and full-day graphs. One graph
+showed too much reactor power at the evening peak, so I designed two new rules.
+
+The main calculations are the power gap (`_balance()`) and, in the simulated grid, the frequency deviation
+(`swing_step()`). I kept one error calculation to write myself: the running total of forecast errors
+(`cusum()`) in [the notebook](notebooks/smart_grid_analysis.ipynb).
+
+---
+
+### 4. Model selection and evaluation (Me + Claude Code)
+
+I used Claude Code to implement the candidate models (baselines, gradient boosting, MLPs and LSTMs), train
+them and run the evaluations. I reviewed their errors (`scorecard()`) and their behavior when conditions
+changed, then decided which to use.
+
+The lowest error didn't always win: a more accurate demand model lost because it behaved wrongly in mild
+weather. The forecaster was selected on 2023 data, including a New Year backtest. 2024 is the held-out
+test year.
+
+---
+#========================================================================================================================================================================
+## 3. Quick start
 #========================================================================================================================================================================
 
 You need **Windows**, **Python 3.12** and an internet connection: step 2 downloads the Python libraries
@@ -123,11 +175,11 @@ commands in this order. Each one needs the one before it.
 python app.py
 ```
 
-A window opens on 1 January 2022 and the town starts to run. Close it with **Esc**.
+A window opens on January 1, 2022, and the town starts to run. Close it with **Esc**.
 
 ---
 #========================================================================================================================================================================
-## 3. Using the app
+## 4. Using the app
 #========================================================================================================================================================================
 The app has three tabs at the top.
 
@@ -141,7 +193,7 @@ The app has three tabs at the top.
 
 | Mode | What it runs |
 | --- | --- |
-| **REPLAY** (the default) | The recorded data, starting on 1 January 2022 and running to the end of 2024. |
+| **REPLAY** (the default) | The recorded data, starting on January 1, 2022, and running to the end of 2024. |
 | **LIVE** | Starts at your computer's current time, on weather generated by the LSTM. |
 | **SCENARIO** | Coming soon: pick a moment and trigger events such as a fire or a cyber attack. |
 
@@ -177,7 +229,7 @@ back the real graphs.
 
 ---
 
-## 4. The models: what I chose and why
+## 5. The models: what I chose and why
 
 For each model and each set of rules: what it does, what it competed against, why I chose it, and how
 it was tested. Where my choice was not the best on every score, I say so.
@@ -192,8 +244,8 @@ it was tested. Where my choice was not the best on every score, I say so.
   predicting the level, and MLPs and LSTMs (PyTorch) predicting the level or the change.
 - **Why I chose it:** it had the lowest mean of its validation score and its New Year backtest (0.993 MW).
   That score uses no 2024 data. On 2024 it missed by 0.69 MW on average, 2nd of 7. The best 2024 score was
-  my PyTorch `mlp_change` (0.55 MW), but switching after seeing 2024 would be peeking.
-- **How it was tested:** [the forecaster contest (section 9, Part A)](#part-a-how-each-model-was-judged) ·
+  the PyTorch `mlp_change` (0.55 MW), but switching after seeing 2024 would be peeking.
+- **How it was tested:** [the forecaster contest (section 10, Part A)](#part-a-how-each-model-was-judged) ·
   [test_nuclear_forecaster.py](smart_grid_ai/tests/test_nuclear_forecaster.py) ·
   [test_train_nuclear_forecaster.py](smart_grid_ai/tests/test_train_nuclear_forecaster.py)
 
@@ -204,18 +256,18 @@ hidden inside the total demand.
 
 - **Level or change?** A model that predicts the *level* can only give back levels like the ones it
   learned from. A model that predicts the *change* from the same hour last week needs only last week's
-  level, which has the new data center in it from 8 January on.
+  level, which has the new data center in it from January 8 on.
 - **An everyday example:** if you guess a teenager's height from last year's average, you'll always guess
   too short, because they keep growing. If you guess "their height last month, plus a little", you'll be
   close every time.
 - **What happened on 2024:** every level model guessed too low, by 1.18–3.52 MW on average. Such a model
   asks the reactor for too little all year.
-- **How I caught it:** at first, the validation months (November and December 2023) alone picked the
+- **How it was caught:** at first, the validation months (November and December 2023) alone picked the
   winner. They picked `boosting_level`, which came 6th of 7 on 2024 (it missed by 1.63 MW on average),
-  because those months hold no New Year step. So I added a backtest: the same contest one year earlier,
+  because those months hold no New Year step. So I chose to add a backtest: the same contest one year earlier,
   scored on January and February 2023, which do hold one. The two scores together pick the winner, never
   2024's.
-- **The first two weeks of 2024:** from 1 to 14 January, the two boosting models missed by 1.85 MW (level)
+- **The first two weeks of 2024:** from January 1 to 14, the two boosting models missed by 1.85 MW (level)
   vs 0.81 MW (change) on average.
 
 ![The January trap: the forecasts for the first two weeks of 2024](smart_grid_ai/nuclear_forecaster/report/figures/january_trap.png)
@@ -236,7 +288,7 @@ week is 2024.*
 - **Why not ML:** there was no contest. A neural network's decision is much harder to explain after the fact.
 - **Why I chose it:** when a hospital's power is at stake, every decision must be predictable and
   explainable. A rule can be read, tested and trusted.
-- **How it was tested:** [the 9 stress tests (section 9, Part A)](#part-a-how-each-model-was-judged):
+- **How it was tested:** [the 9 stress tests (section 10, Part A)](#part-a-how-each-model-was-judged):
   0 safety-limit breaks in all 9 (safe band 59.5–60.5 Hz), even when the whole nuclear plant tripped
   (lowest 59.71 Hz in that test) · [test_control_algorithm.py](smart_grid_ai/tests/test_control_algorithm.py)
 
@@ -249,14 +301,14 @@ week is 2024.*
   [brain.yaml](smart_grid_ai/settings/brain.yaml)).
 - **Why not ML:** there was no contest. It's part of the control algorithm, which is all rules.
 - **Why I chose it:** for the same reason: a rule can be read, tested and trusted.
-- **How it was tested:** three of [the 9 stress tests (section 9, Part A)](#part-a-how-each-model-was-judged)
+- **How it was tested:** three of [the 9 stress tests (section 10, Part A)](#part-a-how-each-model-was-judged)
   put a fault in one area of the town (c, f and g). The right area was isolated each time ·
   [test_control_algorithm.py](smart_grid_ai/tests/test_control_algorithm.py)
 
 **The CUSUM experiment. It is NOT part of the live controller.** In section 3 of
 [the notebook](notebooks/smart_grid_analysis.ipynb), I tried another detector, called CUSUM, on the forecast
 errors. Hour by hour, it adds up how far the town runs above the forecast, and rings when that total gets
-too big. I chose its settings on the validation months: it ignores the first 0.47 MW of each hour's miss (k),
+too big. Its settings come from the validation months: it ignores the first 0.47 MW of each hour's miss (k),
 and rings when the total passes 4.66 MWh (h). It caught a hidden 1.5 MW fault after 6 hours, but it raised
 284 false alarms in the clean year (about 0.8 a day). The lesson: the midnight forecast's errors come in
 day-long streaks, so a usable detector needs a forecast updated during the day, or a detector built for
@@ -274,9 +326,9 @@ errors like these.
 - **Why I chose it:** the app's sliders need sensible answers. Use must rise smoothly in the heat and in
   the cold, and be lowest in mild weather. Only the structured MLP passed. The plain MLP was the most
   accurate, but it said a week at 14.5 °C uses less power than one at 20 °C.
-- **An honest note:** I changed the slider test twice after seeing results, and wrote down why
+- **An honest note:** the slider test was changed twice after the first results, and the reasons are written down
   ([decisions.md](docs/decisions.md), "Build night, step 3").
-- **How it was tested:** [the slider test (section 9, Part A)](#part-a-how-each-model-was-judged) ·
+- **How it was tested:** [the slider test (section 10, Part A)](#part-a-how-each-model-was-judged) ·
   [test_electricity_demand_mlp.py](dream_city/tests/test_electricity_demand_mlp.py)
 
 | Model | Average miss per house on 2024 (kW) | The slider test |
@@ -302,7 +354,7 @@ errors like these.
 - **Why I chose it:** analog days won, and I still use the LSTM in LIVE. Weather depends on what came before:
   a hot afternoon follows a warm morning, and a cold front lasts for days. A model with memory captures that.
   `python app.py --mode live --generator analog` switches to the winner.
-- **How it was tested:** [the weather judge (section 9, Part A)](#part-a-how-each-model-was-judged) ·
+- **How it was tested:** [the weather judge (section 10, Part A)](#part-a-how-each-model-was-judged) ·
   [test_weather_lstm.py](dream_city/tests/test_weather_lstm.py) ·
   [test_weather_quality_checks.py](dream_city/tests/test_weather_quality_checks.py)
 
@@ -314,16 +366,16 @@ errors like these.
   [data_center_power.py](dream_city/electricity_use/data_center_power.py).
 - **Why not ML:** there was no contest. A network would only learn that formula back, with errors, and it
   couldn't follow a capacity it never saw (25 or 30 MW).
-- **Why I chose it:** its power is physics I can write down. The MLP is for human behaviour, which has no
+- **Why I chose it:** its power is physics I can write down. The MLP is for human behavior, which has no
   formula.
 - **How it was tested:** [test_data_center_power.py](dream_city/tests/test_data_center_power.py)
 
 ---
 #========================================================================================================================================================================
-## 5. The dataset
+## 6. The dataset
 #========================================================================================================================================================================
-My AI needs a city to practise on, and a city needs data: what the weather was, and how much electricity
-people used. I built that data myself, for three real years: 2022, 2023 and 2024.
+My AI needs a city to practice on, and a city needs data: what the weather was, and how much electricity
+people used. The dataset covers three real years: 2022, 2023 and 2024.
 
 ### Where the data comes from
 - **Weather, from NASA.** [NASA POWER](https://power.larc.nasa.gov/) gives Houston's weather for every
@@ -335,39 +387,39 @@ people used. I built that data myself, for three real years: 2022, 2023 and 2024
 - **Sizes, from the EIA.** The U.S. Energy Information Administration says how much electricity an
   average Texas home uses in a year, and how much a hospital or a school uses per square foot.
 
-### What I did with it, step by step
-1. **I lined up the hours.** Texas changes its clocks twice a year, so one day in March has only 23 hours
-   and one day in November has 25. I made every row exactly one hour, so NASA and ERCOT always talk about
+### How the data is prepared, step by step
+1. **Line up the hours.** Texas changes its clocks twice a year, so one day in March has only 23 hours
+   and one day in November has 25. Every row is exactly one hour, so NASA and ERCOT always talk about
    the same hour.
-2. **I turned 15-minute pieces into hours.** ERCOT gives electricity in 15-minute pieces. I *add* the four
+2. **Turn 15-minute pieces into hours.** ERCOT gives electricity in 15-minute pieces. The script *adds* the four
    pieces in each hour. Averaging them would give a quarter of the real number.
-3. **I turned one home into 2,000 homes.** ERCOT tells me the *shape* of a home's day: when people wake
-   up, cook, and turn on the air conditioning. The EIA tells me *how much* a typical Texas home uses in a
-   year. I kept ERCOT's shape, stretched it so one home uses 13,847 kWh a year, and multiplied by 2,000.
+3. **Turn one home into 2,000 homes.** ERCOT gives the *shape* of a home's day: when people wake
+   up, cook, and turn on the air conditioning. The EIA gives *how much* a typical Texas home uses in a
+   year. I chose to keep ERCOT's shape, stretch it so one home uses 13,847 kWh a year, and multiply by 2,000.
    It's like a recipe for one person: to cook for 2,000 guests, you keep the same mix and make more of it.
    (13,847 = the EIA's Texas average of 13,752 kWh × 1.0069, because Houston's weather is a little
    different from Dallas–Fort Worth's.)
-4. **I mixed two kinds of homes.** 72.2 % use little electricity for heating, so their use barely changes
+4. **Mix two kinds of homes.** 72.2 % use little electricity for heating, so their use barely changes
    in winter. 27.8 % heat with electricity, so their use jumps on cold mornings. The shares come from
    ERCOT's own count of Houston homes.
-5. **I added five public buildings.** ERCOT has no hospital or school pattern, so each building borrows
+5. **Add five public buildings.** ERCOT has no hospital or school pattern, so each building borrows
    the closest business pattern (a hospital runs day and night; a school runs on weekday daytimes). Its
    size comes from the EIA's building survey: a 50-bed hospital, a police station, a 600-pupil school, a
    town hall and a strip mall.
-6. **I calculated the data center.** There's no real data for my data center, so I worked it out with
-   physics. The servers use 10 MW in 2022, 15 MW in 2023 and 20 MW in 2024, and the cooling works harder
+6. **Calculate the data center.** There's no real data for my data center, so I chose a physics
+   formula instead. The servers use 10 MW in 2022, 15 MW in 2023 and 20 MW in 2024, and the cooling works harder
    on hot days, like a fridge in a hot kitchen. On cool days it uses outside air for free.
-7. **I checked everything.** The build runs 22 checks and stops if any fails: no missing hours, no
-   repeated hours, sunlight is zero at night, and more. Then I compared the result with real numbers
-   from the EIA, ERCOT, NOAA and NREL: 6 of 6 checks pass ([see Tests](#9-tests)).
+7. **Check everything.** The build runs 22 checks and stops if any fails: no missing hours, no
+   repeated hours, sunlight is zero at night, and more. Then the result is compared with real numbers
+   from the EIA, ERCOT, NOAA and NREL: 6 of 6 checks pass ([see Tests](#10-tests)).
 
 ### What came out
-One table with 26,304 rows (one for every hour from 1 January 2022 to 31 December 2024, Houston time)
+One table with 26,304 rows (one for every hour from January 1, 2022 to December 31, 2024, Houston time)
 and 19 columns: the weather, the homes, the buildings, the data center and the total. The hottest hour
-is 27 August 2023, during Houston's record heat. The windiest is 8 July 2024, when Hurricane Beryl hit.
+is August 27, 2023, during Houston's record heat. The windiest is July 8, 2024, when Hurricane Beryl hit.
 
-### I never peeked at 2024
-Every number I worked out from the data, like that 13,847, uses only 2022 and 2023. 2024 is kept for
+### No peeking at 2024
+Every number worked out from the data, like that 13,847, uses only 2022 and 2023. 2024 is kept for
 the final test, like a sealed exam paper.
 
 ### How the project uses it
@@ -379,7 +431,7 @@ the final test, like a sealed exam paper.
    weather forecasts.
 
 ### Honest limits
-- The electricity numbers are ERCOT's model of an average home, not real meter readings. On 8 July 2024,
+- The electricity numbers are ERCOT's model of an average home, not real meter readings. On July 8, 2024,
   Hurricane Beryl cut power to more than 2 million Houston-area customers, but in my data the homes
   barely notice, because ERCOT shows what an average home *would* use, not whether it had power. Real
   meters are messier, so my models would look a bit worse on a real town.
@@ -389,7 +441,7 @@ the final test, like a sealed exam paper.
 
 ---
 #========================================================================================================================================================================
-## 6. How it works
+## 7. How it works
 #========================================================================================================================================================================
 The project has three parts:
 
@@ -423,7 +475,7 @@ breaks this rule.
 
 ---
 #========================================================================================================================================================================
-## 7. Project layout
+## 8. Project layout
 #========================================================================================================================================================================
 ```
 Smart-Grid-AI/
@@ -460,7 +512,7 @@ you explore a folder. Each part keeps its folder paths in one file, `folders.py`
 
 ---
 #========================================================================================================================================================================
-## 8. Where to change things
+## 9. Where to change things
 #========================================================================================================================================================================
 The numbers live in each part's `settings/` folder, not in the code.
 
@@ -479,7 +531,7 @@ The numbers live in each part's `settings/` folder, not in the code.
 ---
 
 #========================================================================================================================================================================
-## 9. Tests
+## 10. Tests
 #========================================================================================================================================================================
 
 There are two kinds of tests: Part A judged the models and the data, and Part B checks the code.
@@ -518,7 +570,7 @@ The key test files:
 | [test_nuclear_forecaster.py](smart_grid_ai/tests/test_nuclear_forecaster.py) | forecasts use only what is known at midnight; after a step up, the change model beats the level model |
 | [test_train_nuclear_forecaster.py](smart_grid_ai/tests/test_train_nuclear_forecaster.py) | the winner is chosen on validation and the backtest, never on 2024 |
 | [test_control_algorithm.py](smart_grid_ai/tests/test_control_algorithm.py) | the brain in control of the equipment, second by second |
-| [test_electricity_demand_mlp.py](dream_city/tests/test_electricity_demand_mlp.py) | features without peeking, honest metrics, the hockey stick |
+| [test_electricity_demand_mlp.py](dream_city/tests/test_electricity_demand_mlp.py) | features without peeking, the error metrics checked by hand, the hockey stick |
 | [test_weather_lstm.py](dream_city/tests/test_weather_lstm.py) | the LSTM refuses to fit anything from 2024; the same seed gives the same weather |
 | [test_grid_frequency.py](dream_city/tests/test_grid_frequency.py) | the swing equation, checked by hand |
 | [test_flywheels.py](dream_city/tests/test_flywheels.py) | E = ½Iω², the speed band and the losses |
@@ -529,7 +581,7 @@ The key test files:
 ---
 
 #========================================================================================================================================================================
-## 10. All commands
+## 11. All commands
 #========================================================================================================================================================================
 | Command | What it does |
 | --- | --- |
@@ -542,35 +594,35 @@ The key test files:
 | `python dream_city/data_to_train_the_city/validate_dataset.py` | checks the dataset against real-world benchmarks |
 | `python dream_city/electricity_use/show_house_tiles.py` | draws two house tiles through a summer and a winter day |
 
-The five commands in [Quick start, step 3](#2-quick-start) rebuild the data and retrain the models.
+The five commands in [Quick start, step 3](#3-quick-start) rebuild the data and retrain the models.
 
 ---
 
 #========================================================================================================================================================================
-## 11. Learn more
+## 12. Learn more
 #========================================================================================================================================================================
 
 | Document | What it covers |
 | --- | --- |
 | [docs/Smart-Grid-AI-Project-Guide.pdf](docs/Smart-Grid-AI-Project-Guide.pdf) | the Project Guide: the whole project explained for general readers, no background needed |
-| [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) | the project brief: the goals, the city, the maths and the rules |
+| [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) | the project brief: the goals, the city, the math and the rules |
 | [docs/walkthrough.md](docs/walkthrough.md) | a guided tour of how the town was built, step by step, with questions and exercises |
 | [docs/decisions.md](docs/decisions.md) | every design decision and the reason for it |
-| [docs/learning_log.md](docs/learning_log.md) | what I learned in each phase, in plain words |
+| [docs/learning_log.md](docs/learning_log.md) | the lessons from each phase, in plain words |
 | [dream_city/data_to_train_the_city/README.md](dream_city/data_to_train_the_city/README.md) | the dataset: every column, source and convention |
 | [smart_grid_ai/nuclear_forecaster/report/forecast_report.md](smart_grid_ai/nuclear_forecaster/report/forecast_report.md) | how the forecaster was chosen, and how well it does on 2024 |
 | [notebooks/smart_grid_analysis.ipynb](notebooks/smart_grid_analysis.ipynb) | a Jupyter notebook: the data in xarray, the forecaster's 2024 results, and a test of a CUSUM fault detector, all run on the project's own code |
 | [bridge/stress_test_results/stress_test_report.md](bridge/stress_test_results/stress_test_report.md) | how the AI handles nine stress tests |
 
-**A few mistakes I caught**
+**A few mistakes along the way**
 
-- **Validation alone picked the wrong model** (`boosting_level`, 6th of 7 on 2024), so I added a New Year
-  backtest ([decisions.md](docs/decisions.md), "Grid brain, stage 2b").
+- **Validation alone picked the wrong model** (`boosting_level`, 6th of 7 on 2024), so I chose to add a
+  New Year backtest ([decisions.md](docs/decisions.md), "Grid brain, stage 2b").
 - **The reactor made too much power at the evening peak.** It ran about 2 MW above the town's need, and the
-  battery charged during the peak. I fixed it in Stage 6C ([decisions.md](docs/decisions.md)):
+  battery charged during the peak. I changed the rules in Stage 6C ([decisions.md](docs/decisions.md)):
   [before](docs/screenshots/graphs_brain_before_parking_fix.png) and
   [after](docs/screenshots/graphs_brain.png).
-- **I changed the demand model's slider test twice after seeing results,** and wrote that down
+- **The demand model's slider test was changed twice after the first results,** and that is written down
   ([decisions.md](docs/decisions.md), "Build night, step 3").
 
 **Built with:** Python, Pygame, NumPy, pandas, pvlib, scikit-learn, PyTorch, Matplotlib and pytest.
@@ -578,7 +630,7 @@ The five commands in [Quick start, step 3](#2-quick-start) rebuild the data and 
 ---
 
 #========================================================================================================================================================================
-## 12. License
+## 13. License
 #========================================================================================================================================================================
 
 Smart Grid AI is released under the [MIT License](LICENSE): you may use, change and share the code, as

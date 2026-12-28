@@ -4,7 +4,7 @@
 # The root requirements.txt is not changed: these only ADD packages (none of its pins move).
 
 # What the notebook uses directly:
-xarray==2026.12.0  # labelled arrays: the meter log as a Dataset indexed by time
+xarray==2026.12.0  # labeled arrays: the meter log as a Dataset indexed by time
 ipykernel==7.4.0   # runs the notebook's code with this project's Python (.venv)
 nbconvert==7.18.0  # runs the whole notebook top to bottom from the command line
 jupyterlab==4.7.0  # opens the notebook in a browser

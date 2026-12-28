@@ -268,11 +268,11 @@ What the figures show:
 | 2 | Summer ÷ winter average demand | houses **2.24×**, total 2.05× | ERCOT Coast zone **1.43×** | [ERCOT hourly load archive](https://www.ercot.com/gridinfo/load/load_hist) | PASS: homes swing more than a zone full of flat industry, as they should |
 | 3a | Peak hours (local) | houses **18:00–19:00**; facilities on weekdays **15:00–16:00** | homes peak in the evening (16–21 h), businesses in working hours (9–17 h) | ERCOT hourly load archive (zone shape) | PASS |
 | 3b | Hourly correlation of `town_kw` with the real Coast zone | **r = 0.938** (26,304 hours); daily means r = 0.956; shape within each day r = 0.923 | — | ERCOT hourly load archive | Reported, not graded: partly built in (see below) |
-| 4 | Facilities: kWh/ft²/yr, weekday ÷ weekend | hospital 28.8, 1.02 · police 12.8, 1.02 · school 8.4, **1.47** · town hall 12.8, 1.17 · mall 20.6, 1.17 | CBECS 2018 means: 28.8 / 12.8 / 8.4 / 12.8 / 20.6. The school and offices should drop more at weekends than the 24/7 hospital | [EIA CBECS 2018, table C22](https://www.eia.gov/consumption/commercial/data/2018/ce/pdf/c22.pdf) | PASS, with a caveat (see below) |
+| 4 | Facilities: kWh/ft²/yr, weekday ÷ weekend | hospital 28.8, 1.02 · police 12.8, 1.02 · school 8.4, **1.47** · town hall 12.8, 1.17 · mall 20.6, 1.17 | CBECS 2018 means: 28.8 / 12.8 / 8.4 / 12.8 / 20.6. The school and offices should drop more on weekends than the 24/7 hospital | [EIA CBECS 2018, table C22](https://www.eia.gov/consumption/commercial/data/2018/ce/pdf/c22.pdf) | PASS, with a caveat (see below) |
 | 5 | Yearly mean temperature and rain | 2022: 21.3 °C, 817 mm · 2023: 22.2 °C, 883 mm · 2024: 21.9 °C, 1,379 mm | Houston Bush Airport (IAH): 21.6 °C, 1,049 mm · 22.6 °C, 1,060 mm · 22.8 °C, 1,503 mm | NWS station data through [NOAA ACIS](https://data.rcc-acis.org), the database behind NWS NOWData | PASS: temperature −0.2 to −0.9 °C (limit ±1 °C); rain −22 %, −17 %, −8 % (limit ±25 %) |
 | 6 | Sunlight on flat ground per year | **1,729 kWh/m²** (2022 1,801 · 2023 1,731 · 2024 1,656) | **1,756 kWh/m²**: NREL NSRDB, 2005–2015 average (range 1,670–1,887) | NREL NSRDB via [EU JRC PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/) (`PVGIS-NSRDB`) | PASS: −1.5 % (limit ±10 %) |
 
-### Why each check, and how to defend it
+### Why each check, and what it shows
 
 **1. How much electricity should a house use?**
 
@@ -280,7 +280,7 @@ What the figures show:
 
 **History:**
 - Unscaled, ERCOT's blend gave **16,022 kWh** a year, 17 % above EIA's Texas average.
-- I tested whether Houston's air conditioning explains that. It explains only about 12 % of the gap.
+- Houston's air conditioning explains only about 12 % of that gap.
 - So the level now comes from EIA, adjusted for Houston's weather: **13,847 kWh**. That is the same approach the facilities use with CBECS.
 
 **How the weather factor is computed (train years 2022–2023 only):**
@@ -288,7 +288,7 @@ What the figures show:
 2. Run that same house with Dallas–Fort Worth's weather, Texas's biggest metro, using NOAA degree days for 2022–23.
    - Houston has 3,774 cooling degree days a year vs DFW's 3,527.
    - But it has only 1,238 heating degree days vs DFW's 1,957.
-3. The ratio is **1.0069**. Houston's hotter summers are almost exactly cancelled by its milder winters.
+3. The ratio is **1.0069**. Houston's hotter summers are almost exactly canceled by its milder winters.
 
 **A leak this check caught:**
 - The first version fitted this factor on 2022–**2024** and got 1.0166, a target of 13,980.
@@ -296,7 +296,7 @@ What the figures show:
 - The check's old 1 % tolerance still said PASS (13,980 is 0.96 % above 13,847). It is now 0.1 %, which this calculation always meets, since the config value is the same number rounded to a whole kWh.
 
 **What "PASS" means now:**
-- Matching 13,847 is by construction. Say so in an interview.
+- Matching 13,847 is by construction, so on its own it says nothing about accuracy.
 - What the check really guards: it recomputes the weather factor from the training data and fails if the configured target drifts more than 0.1 % from it.
 - The factor is a ratio, so it doesn't depend on the houses' scale.
 
@@ -313,25 +313,25 @@ What the figures show:
 
 **3. Daily shape and correlation.**
 - **Peak hours:** homes peak at 18–19 h, when people are home and the house has soaked up the day's heat. Businesses peak in mid-afternoon while open.
-- **r = 0.94 is high, but don't oversell it.** Our load *is* ERCOT's Coast profiles, driven by the same weather that drives the real zone load, so a high correlation is partly built in.
+- **r = 0.94 is high, but it isn't independent evidence.** Our load *is* ERCOT's Coast profiles, driven by the same weather that drives the real zone load, so a high correlation is partly built in.
   - What it does prove: the build kept the timing right, through the UTC join, the daylight saving handling and the 15-minute sums. A one-hour slip or the wrong DST rule would visibly lower r.
   - The shape-only r of 0.92 shows the hour-by-hour pattern agrees, not just the seasons.
-- **Fair resume sentence:** "The Dream City load tracks real ERCOT Coast zone load (hourly r = 0.94)."
-- **Overclaim:** "independently reproduces the Houston grid."
+- **What it supports:** the Dream City load tracks the real ERCOT Coast zone load (hourly r = 0.94).
+- **What it doesn't support:** that Dream City independently reproduces the Houston grid.
 - **Bonus finding:** the real zone load collapses on 8 July 2024, from about 16,000 MW to 9,258 MW, and takes a week to recover, as Hurricane Beryl's outages hit. Ours doesn't, which confirms the outage limit below.
 
 **4. Facilities.**
-- kWh/ft² matches CBECS *by construction*: we scaled to it. That part only proves the arithmetic; say so if asked.
-- The real test is weekday ÷ weekend. The 24/7 hospital and police are flat (1.02); the school (1.47) and the offices and mall (1.17) drop at weekends.
-- **Caveat:** a real school is nearly empty at weekends, so a ratio of 2–3× would be typical. Ours is muted because ERCOT's low-load-factor class averages many kinds of businesses.
-- **Possible fix (not applied):** a simple school-hours and term-time schedule on top of the ERCOT shape.
+- kWh/ft² matches CBECS *by construction*: we scaled to it. That part only checks the arithmetic.
+- The real test is weekday ÷ weekend. The 24/7 hospital and police are flat (1.02); the school (1.47) and the offices and mall (1.17) drop on weekends.
+- **Caveat:** a real school is nearly empty on weekends, so a ratio of 2–3× would be typical. Ours is muted because ERCOT's low-load-factor class averages many kinds of businesses.
+- **Possible fix (not applied):** a simple schedule of school hours and terms on top of the ERCOT shape.
 
 **5. Weather.**
 - The cell runs 0.2–0.9 °C cooler than the airport over a year, even though it peaks hotter on the worst afternoons. Rain is low in the drought years 2022–23.
-- Both make sense: a ~50 km reanalysis cell smears thunderstorms, and its centre lies northwest of the airport.
+- Both make sense: a ~50 km reanalysis cell smears thunderstorms, and its center lies northwest of the airport.
 
 **6. Sunlight.**
-- Different satellites (CERES at 1° vs NSRDB at 4 km) and different years, yet within 2 %. So `solar_w_m2` can be trusted for PV modelling at yearly scale.
+- Different satellites (CERES at 1° vs NSRDB at 4 km) and different years, yet within 2 %. So `solar_w_m2` can be trusted for PV modeling at yearly scale.
 - NREL's own servers aren't reachable from this network, so the NSRDB numbers come through the EU's PVGIS service, which serves that database.
 
 ![Average day vs ERCOT Coast](figures/validation_daily_shape.png)
@@ -347,12 +347,12 @@ What the figures show:
 - **ERCOT's profiles are model outputs driven by the weather, not meter readings.**
   - They show how much an average premise would use, not whether it had power.
   - Hurricane Beryl (8 Jul 2024) cut power to more than 2 million Houston-area customers, some for over a week. Here `houses_kw` only dips on the cool, rainy 8 July and is back to normal on 9 July. ERCOT's real Coast zone load fell from about 16,000 MW to 9,258 MW that day (see *Validation*).
-- **The business shapes are generic.** Each one is the average of thousands of businesses in a load-factor class, so the school has no summer holiday and the mall has no exact opening hours.
+- **The business shapes are generic.** Each one is the average of thousands of businesses in a load-factor class, so the school has no summer break and the mall has no exact opening hours.
 - **CBECS intensities are US averages from 2018**, not Houston-specific. The weather-driven shape carries the Houston climate; CBECS only sets each facility's yearly total.
 - **No holiday column.** Holidays such as Christmas affect demand but aren't flagged.
-- **The data center is a formula with a flat server load.** Its servers run at full capacity every hour (no busy or quiet hours, no shifted training jobs), and its chillers follow an idealised COP that is optimistic just above the free-cooling line. It is not ERCOT data: validation compares `town_kw`, not `total_kw`, with ERCOT's real load.
+- **The data center is a formula with a flat server load.** Its servers run at full capacity every hour (no busy or quiet hours, no shifted training jobs), and its chillers follow an idealized COP that is optimistic just above the free-cooling line. It is not ERCOT data: validation compares `town_kw`, not `total_kw`, with ERCOT's real load.
 - **No rooftop solar in the data.** `houses_kw` is what the houses use; the Virtual City Engine adds each tile's rooftop solar on top (net load = demand - solar).
-- **Our "demand" is itself a model output.** `houses_kw` and `business_kw` come from ERCOT's settlement models, run on observed weather. They are smoother and more weather-driven than metered load (no holidays, outages or behaviour noise). A model trained to predict them from weather will look more accurate than it would on a real town's meters.
+- **Our "demand" is itself a model output.** `houses_kw` and `business_kw` come from ERCOT's settlement models, run on observed weather. They are smoother and more weather-driven than metered load (no holidays, outages or behavior noise). A model trained to predict them from weather will look more accurate than it would on a real town's meters.
 
 ## Sources
 
