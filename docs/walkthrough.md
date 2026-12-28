@@ -1,22 +1,14 @@
-# Smart Grid AI: a walkthrough of the build
+# How I built Dream City for Smart Grid AI
 
-This is the guide to everything built on the night of 23–24 November 2026, in the order it was built. Sandil chose *build first, learn the next day*. So each step below is written to be learned from cold:
+I wanted to find out what would happen to a town’s electricity demand and rooftop solar production if the weather changed. I needed a simulation that could replay a real Houston afternoon, then run it again with a different temperature or cloud cover. Dream City is the test environment I designed for that comparison.
 
-- **what was built**;
-- **the key math in plain words**;
-- **which files to read, in what order**;
-- **the results** (tables and figures);
-- **three questions** to test your understanding.
+I started with hourly data, divided the town into 20 groups of homes, and compared models for electricity use and weather. Claude Code helped implement the simulation and train the models. I describe the division of work in [How I built this](../README.md#2-how-i-built-this).
 
-Drills (functions to rewrite yourself) are collected at the end, together with every honest flag in one place.
+This walkthrough covers the first six stages of the city model, built on November 23–24, 2026. The early equipment values in Step 4 describe that prototype. For the current controller, storage and reactor models, see [How it works](../README.md#7-how-it-works) and the [stress test results](../bridge/stress_test_results/stress_test_report.md).
 
-How to use it:
+## Running the simulation
 
-1. Read one step.
-2. Open the files in the order given.
-3. Answer the three questions without looking.
-4. Do that step's drill, if it has one.
-5. Write anything that surprised you into `docs/learning_log.md`.
+After completing the [setup and training steps](../README.md#3-quick-start), I use these commands from the project root in PowerShell to activate the environment, open the simulation and run the tests.
 
 ```powershell
 .venv\Scripts\activate
@@ -32,7 +24,7 @@ pytest
 
 ---
 
-## The whole picture first
+## From weather and load profiles to the screen
 
 ```
 NASA POWER (weather) ─┐
@@ -55,19 +47,19 @@ ERCOT COAST profiles ─┴─► dream_city/data_to_train_the_city/build_datase
  app.py + dream_city/city_drawing/ + bridge/screens/            Pygame draws it; never computes it
 ```
 
-The rule behind the shape: **the engine never imports Pygame**. Everything outside `dream_city/city_drawing/` and `bridge/screens/` can be tested, scripted and later put behind a web API. Those two folders and `app.py` only draw.
+I kept Pygame out of the simulation engine so I could test the calculations without opening a window. The engine returns a `CityState` containing the numbers the interface needs.
 
 ---
 
 ## Step 0 · The Dream City dataset
 
-**What was built.** A Kaggle-style hourly table for a 2,000-house Houston suburb, 2022–2024:
+I combined weather and demand data into an hourly table for a simulated Houston suburb of 2,000 homes. The table covers 2022–2024.
 
 - **Source:** real Houston weather (NASA POWER) and real Texas load shapes (ERCOT COAST backcasted profiles), scaled to the town.
 - **Output:** 26,304 rows in `dream_city/data_to_train_the_city/clean_dataset/dream_city_hourly_2022_2024.csv`, plus a facilities file.
-- **Checks:** 20 run during the build. Six more in `validate_dataset.py` compare the result with outside sources.
+- **Checks.** The initial build ran 20 checks. The [current dataset pipeline](../README.md#6-the-dataset) runs 22, followed by six benchmark comparisons in `validate_dataset.py`.
 
-**The key math, in plain words.**
+**Calculations**
 
 - **Time.** Every row is one hour, stored by its start in UTC, so there are no daylight-saving gaps or duplicates. The years are Houston years: 2022-01-01 00:00 Central = 06:00 UTC.
   - The split is by Houston calendar date: **train 2022–2023 (17,520 h), test 2024 (8,784 h)**.
@@ -80,7 +72,7 @@ The rule behind the shape: **the engine never imports Pygame**. Everything outsi
 - **Leakage.** Every fitted constant (house scale, facility scales, the mix, the weather factor) comes from **training dates only**.
   - With 2024 included, the weather factor was 1.0166. Houston's hottest year pushed it up, so the test year would have shaped the training data.
 
-**Read, in order:**
+**Implementation**
 1. `dream_city/settings/dataset.yaml`: sources, the split, the house count and target.
 2. `dream_city/data_to_train_the_city/build_dataset.py`, in this order:
    - `load_config`;
@@ -95,32 +87,27 @@ The rule behind the shape: **the engine never imports Pygame**. Everything outsi
 4. `dream_city/data_to_train_the_city/validate_dataset.py`: the six outside checks.
 
 **Results.**
-- All 20 build checks and all 6 validation checks pass.
+- All 20 build checks in this first version and all six validation checks passed.
 - Sunlight is 1,729 kWh/m²/yr against NREL NSRDB's 1,756.
 - Weather is within 0.9 °C and 22 % of rain of the IAH airport station.
-- Hourly correlation with the real ERCOT Coast load is r = 0.938. That is *flagged as partly circular*, because our load is built from ERCOT's own profiles.
+- Hourly correlation with the real ERCOT Coast load is r = 0.938. That is *flagged as partly circular*, because the simulated load is built from ERCOT's own profiles.
 
 The full table is in the data card.
 
-**Questions.**
-1. The rows are stored in UTC but split on Houston dates. What would go wrong if the split were at 00:00 UTC on 1 January 2024?
-2. Why does summing four 15-minute kWh values give the hour's *average kW*, not its kWh? And why does a daylight-saving day have 92 or 100 intervals?
-3. The weather factor is "just one constant". Explain why fitting it with 2024 included still makes the 2024 test less blind.
-
-**Drill:** `season_for` (see *Drills*).
+**Why the time zone matters.** I split the data at midnight in Houston. A split at 00:00 UTC on January 1 would put the last six hours of December 31 in the test year.
 
 ---
 
 ## Step 1 · Houston, the sky, and replaying real weather
 
-**What was built.**
+I used the same location and clock for the weather data and the solar model. That keeps the sun’s position aligned with the recorded hour.
 
 - **The site.** The town became Dream City, Houston (29.76° N, 95.37° W, America/Chicago); `dream_city/settings/city.yaml` holds the site.
 - **The sky** (`dream_city/time_and_sky/sunlight.py`): the sun, the clear sky, clouds, and a beam/diffuse split.
 - **Live weather** (`dream_city/weather/live_weather.py`): the Control Panel sliders on top of a base weather that AUTO follows.
 - **`ReplayWeather`** (`city_engine.py`): the real Houston hours at any moment, smoothly.
 
-**The key math, in plain words.**
+**Calculations**
 
 - **Where the sun is.** sin α = sin φ sin δ + cos φ cos δ cos h:
   - α is the sun's height;
@@ -137,7 +124,7 @@ The full table is in the data card.
 - **DISC** splits GHI into the direct beam (DNI) and diffuse sky light (DHI). Panels and shadows need both.
 - **Smooth replay.** Each hourly value describes the whole hour, so it is placed at the hour's *middle* (t + 30 min), with straight lines in between.
 
-**Read, in order:**
+**Implementation**
 1. `dream_city/settings/city.yaml`: `site`, `simulation`, `weather`.
 2. `dream_city/time_and_sky/town_location.py`, then `dream_city/time_and_sky/simulation_clock.py` (`SimulationClock`: Houston time, stays inside the data).
 3. `dream_city/time_and_sky/sun_and_moon.py`: sun position, sunrise and sunset.
@@ -147,25 +134,22 @@ The full table is in the data card.
 
 **Results.**
 - The astronomy tests were re-validated against USNO for Houston: sunrise and sunset within 1.5 minutes, solar noon within 1 minute.
-- The flag: the tolerance was widened from 1.0 to 1.5 minutes. Around 21–22 September our sunsets (NREL SPA via pvlib) are 0.8–1.3 minutes later than USNO's, because the two algorithms treat refraction near the horizon differently.
+- The flag: the tolerance was widened from 1.0 to 1.5 minutes. Around 21–22 September the simulated sunsets (NREL SPA via pvlib) are 0.8–1.3 minutes later than USNO's, because the two algorithms treat refraction near the horizon differently.
 
-**Questions.**
-1. Work out the sun's height at solar noon over Houston on 21 June (δ ≈ 23.44°). The code says 83.7°. Then do 21 December.
-2. Why does replay keep the measured sunlight as k × clear sky instead of recomputing it from the cloud percentage with Kasten–Czeplak?
-3. Why put each hourly value at the hour's middle rather than its start?
+**Replay choice.** I kept the recorded sunlight in replay mode. Estimating it again from cloud cover would discard information already present in the measurement.
 
 ---
 
 ## Step 2 · House tiles and rooftop solar per tile
 
-**What was built.**
+I grouped the homes into tiles so I could inspect local demand and solar generation without drawing 2,000 individual buildings.
 
 - **Tiles.** The 2,000 homes are drawn as 20 tiles. Each tile gets two seeded numbers from `dream_city/settings/city.yaml`:
   - a **size factor** (uniform 0.8–1.2): bigger or smaller homes;
   - a **panel size** (uniform 5–7 kW DC per home; mean 6 kW, the spec).
 - **Rooftop PV.** The PVWatts/SAM chain computes every tile's output from a measured hour (`weather_for_hour`). `tile_hour` gives each tile's demand, solar and net load.
 
-**The key math, in plain words.**
+**Calculations**
 
 - **Sharing demand.** Tile i's share is w_i = homes_i × s_i ÷ Σ_j (homes_j × s_j). The shares sum to exactly 1, so the tiles always rebuild the town's total; tile demand = town kW × w_i.
 - **Two house counts, never mixed.**
@@ -177,7 +161,7 @@ The full table is in the data card.
 - **Dawn hours.** The sun's position is averaged over the *sunlit part* of the hour, because at dawn the mid-hour sun can still be below the horizon while the hour's average sunlight is positive.
 - **Net load = demand − solar.** Negative means the tile pushes power back into the grid.
 
-**Read, in order:**
+**Implementation**
 1. `dream_city/settings/city.yaml` (`house_tiles`) and `dream_city/settings/solar.yaml`.
 2. `dream_city/electricity_use/house_tiles.py`, in this order:
    - `draw_size_factors`;
@@ -194,23 +178,18 @@ The full table is in the data card.
 
 ![Biggest and smallest tile, a summer and a winter day](../dream_city/electricity_use/figures/step2_tiles_summer_winter.png)
 
-**Questions.**
-1. Why must the shares w_i sum to 1, and what breaks in the app if they don't?
-2. "Make it 1,000 houses" (one line in `dream_city/settings/city.yaml`): which numbers change, and which stay the same?
-3. Why do the panel sizes come from a seeded draw rather than `random()` with no seed?
-
-**Drill:** `normalize_size_factors`.
+**Conservation check.** I used the town total as a check on the tile weights. Changing the relative size of one tile should redistribute the load without creating or losing electricity.
 
 ---
 
 ## Step 3 · The demand model: weather + time → kW
 
-**What was built.**
+I wanted the temperature slider to behave sensibly even when the weather differed from the recorded conditions. I therefore compared both the prediction errors and the shape of each model’s response.
 
 - **The model.** `electricity_demand_mlp.py` predicts **one house's kW and the five facilities' kW** from the clock and the weather only, never from past demand. The engine must answer "what if it were 40 °C?" for weather that never happened, so it can't know that weather's past demand.
 - **The training script.** `dream_city/electricity_use/train_electricity_demand_mlp.py` compares a ladder of models with an honest protocol and saves the winner to `dream_city/electricity_use/trained_model/demand_model.joblib`.
 
-**The key math, in plain words.**
+**Calculations**
 
 - **Degrees.** Homes heat below 18 °C and cool above 22 °C:
   - heating degrees H = max(0, 18 − T);
@@ -230,7 +209,7 @@ The full table is in the data card.
   - a **structured MLP**: demand = base + h1·H + h2·H² + c1·C + c2·C². A small network makes the five coefficients from everything else, each through softplus so none can be negative. The shape is then guaranteed: a hockey stick that never dips and never goes negative.
 - **The slider test.** Sweep temperature from −10 to 45 °C with everything else fixed. Demand must never be negative, must only rise away from the comfort band, and must have no jumps.
 
-**Read, in order:**
+**Implementation**
 1. `dream_city/electricity_use/electricity_demand_mlp.py`, in this order:
    - `degrees`;
    - `make_features`;
@@ -242,7 +221,7 @@ The full table is in the data card.
    - `save` / `load`.
 2. `dream_city/electricity_use/train_electricity_demand_mlp.py`: the docstring (the protocol), then `years`, `score`, `seasonal_naive`, `slider_test`, `main`.
 
-**Results** (2024, never used for any choice; one house / five facilities):
+**Results** (2024, one house / five facilities):
 
 | Model | MAE kW | MAPE % | Slider test |
 | --- | --- | --- | --- |
@@ -255,18 +234,13 @@ The full table is in the data card.
 ![Slider test](../dream_city/electricity_use/figures/step3_slider_test.png)
 ![Two 2024 test weeks](../dream_city/electricity_use/figures/step3_test_weeks.png)
 
-**Questions.**
-1. The seasonal-naive forecast beats the profile baseline. Why can't the engine use it?
-2. The plain MLP is the most accurate. Why did it lose, and when would you pick it anyway?
-3. In the January 2024 freeze week the errors are large for a few hours. Which metric shows that more, MAE or RMSE, and why?
-
-**Drills:** MAE/RMSE, the seasonal-naive baseline, the training windows.
+**Why I chose the structured MLP.** The plain MLP had the smallest average error. In the slider test, though, it predicted lower demand at 14.5 °C than at 20 °C. I accepted a higher average error to keep the response consistent with the heating and cooling assumptions in the simulation.
 
 ---
 
 ## Step 4 · The Virtual City Engine drives the app
 
-**What was built.** `VirtualCityEngine.state_at(t)` returns a `CityState` for the hour holding t:
+I used `VirtualCityEngine.state_at(t)` to bring the separate calculations together. In the first version, the resulting `CityState` included the following quantities.
 
 - every tile's demand, solar and net;
 - the five facilities;
@@ -275,14 +249,14 @@ The full table is in the data card.
 
 The app draws it: the header, the tile inspector, the grid summary and the Control Panel readout. The sliders become engine overrides.
 
-**The key math, in plain words.**
+**Calculations**
 
 - **A slider scales the real hour; it doesn't replace it:** demand = recorded × model(weather with the slider) ÷ model(real weather). The real hour keeps its quirks, and the slider moves demand as far as the model says.
 - **Thermal lag.** An override enters the weather *history* from the hour it is set. So 40 °C set at 09:00 raised house demand 2.6 → 3.9 → 4.8 → 5.4 → 5.9 MW over the following hours, as the 3- to 168-hour means caught up.
-- **Supply = reactor + rooftop solar; demand = houses + facilities + data center.** The reactor (15 MW) and data center (10 MW) are placeholders until the grid physics arrives. dP > 0 means a surplus (frequency would rise).
+- **Early power balance.** I used a 15 MW reactor and a 10 MW data center as placeholders. A positive dP meant that generation exceeded demand. The current simulation uses two 28.2 MW reactor modules, a temperature-dependent data center and storage.
 - **Each hour is computed once and cached.** The app asks every frame (60 times a second). The cache key includes the mode and the overrides.
 
-**Read, in order:**
+**Implementation**
 1. `dream_city/city_engine.py`, in this order:
    - `CityState`;
    - `VirtualCityEngine.__init__`;
@@ -297,27 +271,24 @@ The app draws it: the header, the tile inspector, the grid summary and the Contr
 
 ![The app on the engine](screenshots/step4_app_city.png)
 
-**Questions.**
-1. Why a *ratio* (recorded × model ÷ model) instead of simply the model's prediction when a slider moves?
-2. What would go wrong if the cache key left out the overrides? And if it left out the mode?
-3. dP is about +7 MW on a sunny June afternoon. What would the grid brain have to do with that surplus, given the components in docs/PROJECT_BRIEF.md?
+**Interpreting a surplus.** A sunny afternoon in the prototype produced about 7 MW more power than the town needed. That gap alone could not tell me how far frequency would rise. For that, I needed the grid dynamics and the controller’s response.
 
 ---
 
 ## Step 5 · The weather generator and generate mode
 
-**What was built.** Replay can only show 2022–2024 as they happened. To test the grid brain on weather that never happened, the engine can now **generate** new years with Houston's climate. Two generators were built, both fitted on **2022–2023 only**:
+I wanted to test the controller on weather sequences beyond the recorded years. I compared two generators fitted to 2022–2023 data.
 
 1. **Analog days** (the baseline, `weather_generator.py`): a new year stitched from real training days.
 2. **An LSTM** (`weather_lstm.py`): predicts a probability distribution for the next hour, samples it, and feeds the sample back in.
 
 `weather_quality_checks.py` judges them, and `dream_city/weather/train_weather_lstm.py` trains and judges them. In the app, LIVE mode runs on the LSTM's weather (`--generator analog` for the baseline). *(Update, 25 Nov 2026: the REAL / ANALOG / LSTM buttons were replaced by the REPLAY / LIVE / SCENARIO modes; see docs/decisions.md.)*
 
-**The key math, in plain words.**
+**Calculations**
 
 **Analog days.**
 - For each new day, the candidates are the training days within ±15 days of the same date ("the same season", either year).
-- **Continuity** is the k-nearest-neighbour bootstrap (Lall & Sharma, 1996). Compare how the day we just generated *ended* (its last 3 hours of temperature, humidity and cloud) with how the day *before* each candidate ended.
+- **Continuity** is the k-nearest-neighbour bootstrap (Lall & Sharma, 1996). Compare how the generated day *ended* (its last 3 hours of temperature, humidity and cloud) with how the day *before* each candidate ended.
   - Keep the k = √n closest and pick one with probability ∝ 1/rank.
   - The new day then follows a day that looked like ours.
 - **Days are Houston standard-time days** (UTC−6 all year): weather follows the sun, not daylight saving, and every such day has exactly 24 hours.
@@ -325,7 +296,7 @@ The app draws it: the header, the tile inspector, the grid summary and the Contr
 
 **The LSTM, an autoregressive sampler.**
 - An LSTM reads hour t's weather plus hour t+1's calendar: the time of day and year as circles, and the clear-sky sun.
-- It outputs a probability distribution for every value of hour t+1. We draw one sample and feed it back in as the next "current hour". Like a language model writing word by word, it writes a year hour by hour.
+- It outputs a probability distribution for every value of hour t+1. I draw one sample and feed it back in as the next "current hour". Like a language model writing word by word, it writes a year hour by hour.
 - **Each value's distribution keeps physics true by construction:**
 
   | Value | Modelled as | So it can't |
@@ -355,13 +326,13 @@ The app draws it: the header, the tile inspector, the grid summary and the Contr
 **Judging a generator.**
 - A generator is not a forecaster: its 8 July 2024 is a different day from the real one (Hurricane Beryl).
 - An hour-by-hour RMSE against 2024 would reward a generator that outputs the *average* weather every day, which is no weather at all.
-- So we compare **climate statistics**:
+- I compare **climate statistics**:
   - monthly means and extremes;
   - the daily cycle;
   - wet days (≥ 1 mm);
   - solar totals;
   - heat waves (≥ 3 days at or above the training years' 90th-percentile daily maximum).
-- One real year is one draw of the weather, so we generate **20 years** per generator and ask whether real 2024 falls inside their **5–95 % band**. Real 2022 and 2023 show how much two real years differ.
+- One real year is one draw of the weather, so I generate **20 years** per generator and ask whether real 2024 falls inside their **5–95 % band**. Real 2022 and 2023 show how much two real years differ.
 
 **Generate mode in the engine.**
 - `GeneratedWeather` wraps either generator. It makes one Houston calendar year at a time (seed + year, so the same seed always gives the same years), plus a lead week, because the demand model looks back 168 hours.
@@ -369,7 +340,7 @@ The app draws it: the header, the tile inspector, the grid summary and the Contr
 - Demand comes from the demand model, and the facilities split their total by their training-years shares.
 - Since 25 Nov 2026 the Control Panel's LIVE mode uses generate mode on the LSTM (`python app.py --mode live`; `--generator analog` for the baseline). REPLAY is the recorded hours. The engine no longer keeps generate mode inside 2022-2024, so LIVE can run on today's date.
 
-**Read, in order:**
+**Implementation**
 1. `dream_city/weather/weather_generator.py`, in this order:
    - `weather_table`;
    - `check_training_only` and `training_rows` (the 2024 guard);
@@ -436,9 +407,9 @@ Analog days won, so it is generate mode's default (the ANALOG button). The calib
 
 Physics violations: **0** in all 100 generated years.
 
-What the results say:
-1. **Both generators keep Houston's seasons and its mean temperature** (22.0 °C against 21.9 °C in 2024), and both obey physics.
-2. **Analog days matches more of 2024's climate** (10 of 17 against 5). Its weakness is the stitch: a 1.3 °C temperature step at midnight, three times the real one.
+**Results I used to compare the generators**
+1. **Both generators keep Houston's seasons and its mean temperature** (22.0 °C against 21.9 °C in 2024), and both passed the physical checks.
+2. **Analog days match more of 2024's climate** (10 of 17 against 5). Its weakness is the stitch: a 1.3 °C temperature step at midnight, three times the real one.
 3. **The LSTM is too dry.** It has 31 % rainy hours against 34–40 % in the real years, 667 mm of rain, low humidity and therefore too much sun. Its strength is no seams: it moves hour to hour like real weather (0.5 °C step), and it invents days that never happened.
 4. **2024 was unlike both training years.** It was wetter (1,379 mm: Hurricane Beryl and a wet spring), more humid, and had no day at 40 °C. A generator reproduces the climate of the years it learned from. Some "misses" (rain, the hottest hour, heat waves) are 2024 being out of character, not only the generators' fault: real 2022 and 2023 sit far from 2024 on the same rows.
 
@@ -448,56 +419,34 @@ What the results say:
 ![A week of weather](../dream_city/weather/figures/step5_sample_weeks.png)
 ![The app on LSTM weather](../dream_city/weather/figures/step5_app_lstm.png)
 
-**Questions.**
-1. Why can't a weather generator be scored by its hourly RMSE against 2024, and what would a generator that "wins" that score look like?
-2. The one-step temperature bias was 0.0165 standard deviations, yet generated years ran about 2 °C warm. Explain the 1 ÷ (1 − ρ) amplification with ρ = 0.99. Then explain why the fix is fitted on training hours, not on 2023 or 2024.
-3. Analog days copy real days, so every value is "realistic". Name two things analog days can never do that the LSTM can, and one thing the analog days do better in the results above.
+**What I learned from the comparison.** Analog days matched more of the climate statistics. I kept the LSTM as the default in LIVE mode to explore how an hourly model carries weather conditions forward. For experiments sensitive to rainfall, I would compare both generators because the LSTM produces too little rain.
 
 ---
 
-## Drills
+## How I check the implementation
 
-Each drill is a function to rewrite without looking. Delete the body, write your own, and run its tests. Then explain your version aloud as if in an interview.
+I use two small checks to catch errors that would affect every simulated day. December and January must map to the same season, and the tile weights must add up to one even when the homes differ in size. Claude Code implemented `season_for` and `normalize_size_factors`. The tests for these functions can run independently of the graphical interface.
 
-1. **`season_for(month)`** in `dream_city/data_to_train_the_city/build_dataset.py`.
-   - Spec: 12, 1, 2 → `"winter"`; 3–5 → `"spring"`; 6–8 → `"summer"`; 9–11 → `"fall"`; anything else → `ValueError`.
-   - One line of arithmetic does it (hint: `month % 12 // 3`).
-   - Test: `pytest dream_city/tests/test_season_for.py`.
-2. **`normalize_size_factors(raw, homes)`** in `dream_city/electricity_use/house_tiles.py`.
-   - Spec: w_i = homes_i × raw_i ÷ Σ.
-   - Raise `ValueError` if the shapes differ or any value is ≤ 0. The result sums to 1.
-   - Test: `pytest dream_city/tests/test_house_tiles.py` (eight of its tests check this function).
-3. **The training windows** (new function; put it in `dream_city/weather/weather_lstm.py`):
-   - Signature: `training_windows(values, window, stride)`.
-   - Spec: cut an (hours × columns) array into overlapping windows of `window + 1` consecutive hours, one starting every `stride` hours. Return a (n_windows, window + 1, columns) array. Never let a window run past the end.
-   - Then compare with how `train_network` picks its windows (`starts[:, None] + torch.arange(window + 1)`), and say why it uses random starts instead.
-   - Write the test yourself: 10 hours, window 3, stride 2 → 4 windows, the first [0, 1, 2, 3].
-4. **`mae` and `rmse`** in `dream_city/electricity_use/electricity_demand_mlp.py`.
-   - Spec: MAE = mean |y − ŷ| and RMSE = √mean (y − ŷ)², each returned as one float, for arrays or Series.
-   - Test: `pytest dream_city/tests/test_electricity_demand_mlp.py -k metrics`.
-   - Then answer: when is RMSE = MAE exactly? And extend both to skip rows where either value is NaN (`train_electricity_demand_mlp.py` must never pass NaNs today: why not?).
-5. **The seasonal-naive baseline**, `seasonal_naive` in `dream_city/electricity_use/train_electricity_demand_mlp.py`.
-   - Spec: ŷ_t = y_{t−168}, aligned to the test index, NaN where there is no week of history.
-   - Then explain why it isn't an engine candidate.
+```powershell
+pytest dream_city/tests/test_season_for.py dream_city/tests/test_house_tiles.py
+```
 
----
+## Limitations of the simulation and evaluation
 
-## Every honest flag, in one place
-
-Anything that could make a result look better than it is:
+These are the assumptions and evaluation choices I keep in mind when interpreting the results.
 
 1. **Circular demand (steps 0 and 3).** The load is built from ERCOT's own weather-driven profiles, not meters.
    - The demand model's 8.5 % MAPE is easier to get than it would be on a real town's meters.
    - The r = 0.938 against ERCOT Coast load is partly built in.
 2. **The slider test changed twice after seeing results (step 3).** That happened twice: the jump measure, then the "arms rise away from comfort" check. The business side only needs the cooling arm.
 3. **Astronomy tolerance widened to 1.5 minutes (step 1).** This is for sunrise and sunset near the September equinox; it is a refraction difference, explained above.
-4. **dP is not a grid result yet (step 4):** a placeholder 15 MW reactor, no storage, no physics.
+4. **Early power balance.** Step 4 used a 15 MW placeholder reactor with no storage or frequency dynamics. Its dP values describe the prototype only.
 5. **The step 5 design was tried three times on the 2023 validation judge:**
    - absolute values: generated years ran warm, mostly in autumn;
    - anomalies: still warm;
    - anomalies plus drift calibration.
 
-   So the 2023 numbers are optimistic. Only 2024 is a clean test, and nothing was changed after it, except a figure's legend, redrawn with the same seeds and identical numbers.
+   I treat the 2023 weather scores as optimistic because they informed the design. The weather generators were evaluated on 2024 after those choices. This evaluation applies only to the weather models.
 6. **The drift calibration is a correction after training.** It is fitted on training hours only. The raw network's drift is shown as "LSTM uncalibrated" in the validation table.
 7. **Guard rails clip the LSTM's tails:** each value stays within the training range ± 0.5 standard deviations. So it can never invent a more extreme hour than that.
 8. **One test year, and a coarse score.** "Inside the band for 10 of 17" counts statistics that are not independent of each other (rain, rainy hours and wet days move together). 20 generated years make a rough band.
