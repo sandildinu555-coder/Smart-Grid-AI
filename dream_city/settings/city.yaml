@@ -169,7 +169,7 @@ house_tiles:
     high: 1.2
     seed: 2026
   panel_kw_per_home:       # rooftop solar on its roofs, kW DC per home
-    low: 5.0               # mean 6 kW, the project brief's spec
+    low: 5.0               # Uniform distribution from 5 to 7 kW, with a mean of 6 kW
     high: 7.0
     seed: 2027
   feeder:

@@ -2,8 +2,9 @@
 #
 # Read by the simulated equipment (dream_city/power_equipment/, the world side)
 # AND by the grid brain: a power company knows its own equipment's limits.
-# Units: MW, MWh, seconds, Hz. Every number marked ASSUMPTION is our modeling
-# choice, with the reason; the rest comes from the project brief.
+# Units: MW, MWh, seconds, Hz. Numbers marked ASSUMPTION are modeling assumptions,
+# each with its reason. The rest are engineering design specifications, or values
+# from a named source.
 # bridge/size_equipment.py checks these sizes against the 2024 data and LIVE 2026.
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -41,10 +42,11 @@ nuclear_plant:
                                # = 56.3 MW, shared by 2 modules and rounded up. WHY two modules and not one 55 MW
                                # reactor: one module can run alone on low-demand days, so the floor
                                # (and the solar it forces off) halves: 14.1 MW instead of 28.2 MW
-  min_fraction: 0.50           # brief: never below 50 % of ITS rating (the reactor stays stable)
-  ramp_fraction_per_min: 0.05  # brief: 5 % of its rating per minute (European Utility Requirements load following)
-  step_fraction: 0.10          # brief: a quick step of up to 10 % of its rating, borrowed from stored steam;
-                               # the reactor then follows at 5 %/min and the next step waits until it has
+  min_fraction: 0.50           # Design specification: never below 50 % of ITS rating (the reactor stays stable)
+  ramp_fraction_per_min: 0.05  # Design specification: 5 % of its rating per minute
+                               # (European Utility Requirements load following)
+  step_fraction: 0.10          # Design specification: a quick step of up to 10 % of its rating, borrowed from
+                               # stored steam; the reactor then follows at 5 %/min and the next step waits until it has
   step_time_constant_s: 5.0    # ASSUMPTION: the turbine valves deliver ~63 % of a step in 5 s
   bypass_fraction: 0.40        # ASSUMPTION: steam bypass to the condenser for up to 40 % of its rating
                                # (PWRs have 25-100 %). Fast power CUTS: the reactor keeps its heat,
@@ -68,12 +70,12 @@ nuclear_plant:
 # The battery (dream_city/power_equipment/battery.py): minutes, dispatched by the brain
 # ─────────────────────────────────────────────────────────────────────────────
 battery:
-  power_mw: 10.0               # brief: 10 MW. bridge/size_equipment.py checks it against the
+  power_mw: 10.0               # Design specification: 10 MW. bridge/size_equipment.py checks it against the
                                # 2024 forecast misses, the midday surplus and a module trip
-  energy_mwh: 20.0             # brief: 20 MWh (two hours at full power)
+  energy_mwh: 20.0             # Design specification: 20 MWh (two hours at full power)
   round_trip_efficiency: 0.88  # ASSUMPTION: lithium-ion AC-to-AC is 85-90 %; split evenly between
                                # charging and discharging (sqrt(0.88) = 0.938 each way)
-  soc_limits: [0.10, 0.90]     # brief: the HARD state-of-charge limits (the battery's own management
+  soc_limits: [0.10, 0.90]     # Design specification: the HARD state-of-charge limits (the battery's own management
                                # system protects its cells). The brain's softer rules (rest 50-60 %,
                                # normal floor 30 %, avoid > 80 %) are in smart_grid_ai/settings/brain.yaml
   initial_soc: 0.55            # the middle of the brain's rest band
@@ -92,12 +94,12 @@ flywheels:
                                # 25 % of full-speed energy: usable = 75 % of it -> 33.3 kWh at full speed
     max_rpm: 16000             # Beacon Gen4's top speed: 100 % speed = 16,000 rpm = 1,676 rad/s.
                                # So one rotor's I = 2 E / w^2 = 2 x 120 MJ / 1676^2 = 85 kg m^2
-  speed_band: [0.50, 1.00]     # brief. 1.00 = the hard maximum, set below the rotor's burst limit:
+  speed_band: [0.50, 1.00]     # Design specification. 1.00 = the hard maximum, set below the rotor's burst limit:
                                # NEVER exceeded (the bank's own controller tapers absorbing to zero)
-  normal_speed: 0.70           # brief: room to speed up AND slow down
-  warning_speed: 0.95          # brief
+  normal_speed: 0.70           # Design specification: room to speed up AND slow down
+  warning_speed: 0.95          # Design specification
   low_warning_speed: 0.55      # ASSUMPTION: the same early warning near the bottom
-  standby_loss_fraction: 0.02  # brief: ~2 % of rated power, always (bearings, vacuum pump, electronics)
+  standby_loss_fraction: 0.02  # Design specification: ~2 % of rated power, always (bearings, vacuum pump, electronics)
   # Sized by bridge/size_equipment.py: the flywheels alone hold the first second of the biggest
   # credible sudden change that is not a reactor trip (the data center falling to 10 %), until
   # the 10 MW battery takes over: flywheels >= that change - the battery's power.

@@ -162,7 +162,7 @@ controller:
     normal_floor_kw: 100          # "normal" is never taken below 100 kW (a tile exporting at noon reads ~0)
     common_mode_areas: 5          # 5+ areas jumping together is the weather (a cloud), not a fault
 
-  # Who is cut, in which order (docs/PROJECT_BRIEF.md).
+  # Load shedding priorities and disconnection order.
   priorities:
     protected: [hospital, police, town_hall]   # never shed (they have backup generators if isolated)
     school: school                             # disconnected ONLY if the school itself is the fault

@@ -27,7 +27,7 @@ The point this formula returns is the **top corner** of the tile's diamond, not 
 ## 2026-11-21 · Sign convention for `power_kw`
 
 **Decision:** `power_kw > 0` means the building pushes power into the grid. `power_kw < 0` means it draws power from the grid.
-**Why:** The power imbalance is then just `ΔP = sum(power_kw)` over all buildings, the same balance equation as in CLAUDE.md. Storage is positive when discharging, as CLAUDE.md says.
+**Why:** The power imbalance is then just `ΔP = sum(power_kw)` over all buildings, the same balance equation as in the original design specification. Storage is positive when discharging, as that specification says.
 **Rejected:** Always-positive numbers plus a supply/load flag. Every sum would need an if.
 
 ## 2026-11-21 · Power lines are a radial graph in a plain dict
@@ -246,13 +246,13 @@ Neither is visible in the current layout. Fix them only if they show up.
 - Clear 21 December: 19 kWh per home.
 - Overcast: about 24 % of clear.
 
-**Kept:** 6 kW per home (the CLAUDE.md spec), even though the 2024 US median is 7.2 kW. It's a one-line change in `config/solar.yaml`.
+**Kept:** 6 kW per home (the original design specification), even though the 2024 US median is 7.2 kW. It's a one-line change in `config/solar.yaml`.
 **Not modelled yet:** spectral effects, snow, real shading geometry (a flat 3 % loss for now).
 
 ## 2026-11-22 · No NVIDIA PhysicsNeMo here
 
 **Decision:** Not used.
-**Why:** PhysicsNeMo trains neural networks to *approximate* physics that is expensive to solve, such as fluid flow or heat transfer. Sun position, sky light and PV power already have exact, validated closed-form models that run in microseconds on a CPU. A neural network would only be a slower, less accurate copy. It stays an optional stretch goal, as in CLAUDE.md.
+**Why:** PhysicsNeMo trains neural networks to *approximate* physics that is expensive to solve, such as fluid flow or heat transfer. Sun position, sky light and PV power already have exact, validated closed-form models that run in microseconds on a CPU. A neural network would only be a slower, less accurate copy. It stays an optional stretch goal, as in the original project requirements.
 
 ## 2026-11-22 · Day and night in the city view
 
@@ -277,7 +277,7 @@ Neither is visible in the current layout. Fix them only if they show up.
 
 ## 2026-11-22 · Control Panel and weather sliders
 
-**Decision:** A CONTROL PANEL tab with two modes, as the CLAUDE.md spec asks.
+**Decision:** A CONTROL PANEL tab with two modes, as the original design specification asks.
 - **LIVE:** the clock keeps running. Pause, slower, faster, reset. Four sliders change the weather now.
 - **SCENARIO:** pick month, day, hour and minute (15-minute steps), or one of six presets (clear summer noon, passing clouds, thunderstorm, heat wave, snowstorm, morning after snow). The clock pauses.
 - The city stays visible on the left so you see it react.
@@ -733,7 +733,7 @@ All numbers are in `docs/figures/step5_weather_scores.json`; the figures are `do
 - **The 15 MW reactor placeholder** now leaves dP strongly negative: for example −13.4 MW on 21 August 2024 at 15:00. Kept on purpose, as the gap the grid brain must close.
 - **Flat server load.** The servers are at 100 % all hours. There is no inference/training split yet, so there is nothing for the brain to shift until that is added.
 - **Optimistic in mild weather.** Just above the free-cooling line the formula's COP is very large (34 kW of cooling for 10 MW at 13.5 °C), whereas real chillers top out around COP 10–15. It was kept because it makes PUE continuous and never falling. A COP cap would add a jump at the free-cooling line.
-- **25 and 30 MW for 2025–2026 extend the brief's "20 MW from year 3".** Those years aren't used yet. CLAUDE.md was updated to match the config.
+- **25 and 30 MW for 2025–2026 extend the brief's "20 MW from year 3".** Those years aren't used yet. The design specification was updated to match the config.
 
 ## 2026-11-25 · Control Panel cleanup: REPLAY | LIVE | SCENARIO
 

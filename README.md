@@ -504,7 +504,7 @@ Smart-Grid-AI/
 │   └── tests/
 ├── notebooks/          the Jupyter notebook: data analysis, forecaster results and a CUSUM test
 ├── LICENSE             the MIT License
-└── docs/               the Project Guide (PDF), the project brief, design decisions, a guided walkthrough
+└── docs/               the Project Guide (PDF), design decisions, a guided walkthrough
 ```
 
 Every folder with Python code has an `__init__.py` that lists what each file does: open it first when
@@ -605,7 +605,6 @@ The five commands in [Quick start, step 3](#3-quick-start) rebuild the data and 
 | Document | What it covers |
 | --- | --- |
 | [docs/Smart-Grid-AI-Project-Guide.pdf](docs/Smart-Grid-AI-Project-Guide.pdf) | the Project Guide: the whole project explained for general readers, no background needed |
-| [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) | the project brief: the goals, the city, the math and the rules |
 | [docs/walkthrough.md](docs/walkthrough.md) | a guided tour of how the town was built, step by step, with questions and exercises |
 | [docs/decisions.md](docs/decisions.md) | every design decision and the reason for it |
 | [docs/learning_log.md](docs/learning_log.md) | the lessons from each phase, in plain words |
