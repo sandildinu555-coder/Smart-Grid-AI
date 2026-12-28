@@ -481,7 +481,6 @@ def season_for(month: int) -> str:
     'summer' = Jun, Jul, Aug      'fall'   = Sep, Oct, Nov
     Raises ValueError for anything that is not a month number 1-12.
 
-    Written by Claude on build night; rewriting it is a drill in docs/walkthrough.md.
     Its test is dream_city/tests/test_season_for.py.
     """
     if month not in range(1, 13):
