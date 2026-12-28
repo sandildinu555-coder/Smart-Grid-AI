@@ -51,7 +51,6 @@ def normalize_size_factors(raw: np.ndarray, homes: np.ndarray) -> np.ndarray:
     Raises ValueError if any factor or home count is not positive, or if the
     two arrays have different lengths.
 
-    Implementation generated with Claude Code; see docs/decisions.md.
     Its tests are in dream_city/tests/test_house_tiles.py.
     """
     raw = np.asarray(raw, dtype=float)
