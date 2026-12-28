@@ -15,7 +15,7 @@ from dream_city.city_drawing.isometric_math import (
 MAP_COLS = 30   # same size as dream_city/settings/city.yaml
 MAP_ROWS = 30
 
-# Includes negative tiles: they are off the map, but the maths must still be
+# Includes negative tiles: they are off the map, but the math must still be
 # right there, and that is exactly where int() and math.floor() disagree.
 SAMPLE_TILES = [(0, 0), (1, 0), (0, 1), (3, 2), (7, 7), (29, 29), (-1, 2), (-3, -2)]
 

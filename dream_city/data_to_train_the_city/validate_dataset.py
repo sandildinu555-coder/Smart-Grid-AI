@@ -76,7 +76,7 @@ def fetch(url: str, name: str, post: dict | None = None) -> bytes:
 def ercot_coast_load() -> pd.Series:
     """Real ERCOT Coast zone load (MW), indexed by the UTC START of each hour.
 
-    The workbook has one row per hour in local time, labelled by the hour's END
+    The workbook has one row per hour in local time, labeled by the hour's END
     ("01/01/2022 01:00" is 00:00-01:00), with the repeated November hour marked
     "DST". Rows run in real time order, so - as with the profiles - we skip the
     clock labels: row i starts i hours after local midnight on 1 January.

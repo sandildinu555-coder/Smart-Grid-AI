@@ -66,7 +66,7 @@ def test_sun_times_match_usno(day, zone, dawn, rise, noon, sunset, dusk):
     events = SunDay(SITE, day).events
 
     # USNO rounds to the minute (+-0.5 min). Solar noon doesn't depend on the
-    # horizon, so 1 minute is the honest tolerance there. Sunrise and sunset do:
+    # horizon, so a tolerance of 1 minute is enough there. Sunrise and sunset do:
     # how much the air bends light at the horizon is an assumption, and NREL's
     # SPA (pvlib, ours) and USNO differ by up to ~1 minute. In Houston our
     # sunsets come out 0.8-1.3 min later than USNO's around 21-22 September

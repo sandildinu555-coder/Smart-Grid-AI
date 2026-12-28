@@ -54,7 +54,7 @@ def test_overcast_light_is_almost_all_diffuse(sky):
 
 
 def test_air_and_wind_are_given_not_invented(sky):
-    # The sky has no climate of its own any more: the engine supplies the weather.
+    # The sky has no climate of its own: the engine supplies the weather.
     now = sky.now(local("2026-06-21 13:00"), air_temperature_c=31.5, wind_speed_m_s=4.0)
     assert now.air_temperature_c == 31.5 and now.wind_speed_m_s == 4.0
 

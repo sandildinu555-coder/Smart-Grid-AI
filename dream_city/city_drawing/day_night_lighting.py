@@ -1,7 +1,7 @@
 """Day and night for the city view: how bright each surface is, the sky's
 colour, the shadows, and which lights are switched on.
 
-Pure maths (no Pygame), driven by the engine's real sunlight numbers:
+Pure math (no Pygame), driven by the engine's real sunlight numbers:
 
     brightness of a surface = sunlight landing on it:
         direct beam  DNI * cos(angle between the sun and the surface)
@@ -241,8 +241,8 @@ def daylight():
 
 
 def lighting_for(conditions, moon, local_hour):
-    """The Lighting for the weather right now (core.conditions.Conditions), as the City
-    tab and the CONTROLS window's city view both draw it.
+    """The Lighting for the weather right now (dream_city.weather.live_weather.Conditions),
+    as the City tab and the CONTROLS window's city view both draw it.
 
     On a partly cloudy day the city is lit as a SUNNY spot and the moving cloud
     shadows are drawn on top (dream_city/city_drawing/weather_effects.py); otherwise it gets the town's

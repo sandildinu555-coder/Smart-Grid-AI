@@ -120,7 +120,7 @@ class CityView:
     def _point(self, camera, col, row, lift=0.0):
         """Tile point -> window pixel, raised `lift` px (at zoom 1) off the ground.
 
-        Same maths as camera.world_to_screen(self.tile_to_world(col, row)),
+        Same math as camera.world_to_screen(self.tile_to_world(col, row)),
         written out in one line because it runs ~100,000 times per frame.
         """
         zoom = camera.zoom
@@ -450,7 +450,7 @@ class CityView:
     # ------------------------------------------------------------------
 
     def _glow_sprite(self, radius):
-        """A soft round glow (bright centre, dark edge) for additive blending."""
+        """A soft round glow (bright center, dark edge) for additive blending."""
         radius = max(2, int(radius))
         sprite = self._glow_cache.get(radius)
         if sprite is None:
@@ -493,7 +493,7 @@ class CityView:
         if draw is not None:
             draw(painter, building)
         else:
-            # No design yet: a plain grey box, so new types still show up.
+            # No design yet: a plain gray box, so new types still show up.
             c, r = building.col, building.row
             painter.box(c + 0.15, r + 0.15, c + building.width - 0.15, r + building.depth - 0.15,
                         0, FALLBACK_HEIGHT, FALLBACK_COLOUR)

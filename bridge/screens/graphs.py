@@ -16,7 +16,7 @@ Five rows, every chart on the SAME time axis (the last 24 h, hour lines every 3 
 
 The page is drawn on one tall surface (self.page) and the visible part is copied
 to the screen, so the whole page can also be saved as one image (save_page).
-The CONTROLS button (top right) opens the what-if window (Stage 7B). While a
+The CONTROLS button (top right) opens the what-if window. While a
 what-if is active the page shows ONLY the what-if's numbers, under a banner
 ("WHAT-IF ACTIVE: ... the real city is unchanged") with a bright RESET TO REAL
 VALUES button.

@@ -1,4 +1,5 @@
-"""smart_grid_ai/nuclear_forecaster/train_nuclear_forecaster.py: the contest is honest and runs end to end."""
+"""smart_grid_ai/nuclear_forecaster/train_nuclear_forecaster.py: the contest never uses 2024 to
+pick its winner, and it runs end to end."""
 
 from smart_grid_ai.nuclear_forecaster.train_nuclear_forecaster import pick_winner, quick_settings, run_contest
 from smart_grid_ai.ai_data_loader import load_brain_config

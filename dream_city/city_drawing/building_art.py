@@ -1,4 +1,4 @@
-"""What each building type looks like, modelled on dream_city/city_drawing/reference_city.png.
+"""What each building type looks like, modeled on dream_city/city_drawing/reference_city.png.
 
 One function per building type. Each gets a Painter and the Building, and
 draws itself from back to front (things further back first). The Painter
@@ -222,7 +222,7 @@ def police(pt, b):
 
 
 def school(pt, b):
-    """Two-storey wings with a taller orange entrance block in the middle."""
+    """Two-story wings with a taller orange entrance block in the middle."""
     c, r = b.col, b.row
     wall = (228, 224, 248)
     orange = (246, 158, 78)
@@ -302,7 +302,7 @@ def house_tile(pt, b):
         pt.windows_left(c0, c1, r1, 5, 15, 2, 1, GLASS, frame=0.25)
         pt.windows_right(c1, r0, r1, 5, 15, 2, 1, GLASS, frame=0.25)
 
-        # Alternate the roof direction so the street doesn't look copy-pasted.
+        # Alternate the roof direction so the houses on a street don't look identical.
         along = "col" if (col + row) % 2 else "row"
         pt.gable_roof(col + 0.12, row + 0.12, col + 0.88, row + 0.88, 20, 34,
                       roof, wall, along=along, panels=(solar, 2, 1))

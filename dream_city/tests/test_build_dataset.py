@@ -82,7 +82,7 @@ def test_hourly_kw_is_the_sum_of_four_quarter_hour_kwh():
     hourly_kw = to_hourly_kw(quarter_hours)
     # 4 x 0.5 kWh = 2 kWh used in one hour = 2 kW on average (not 0.5).
     assert hourly_kw["RESLOWR"].tolist() == [2.0, 1.0]
-    assert hourly_kw.index[0] == index[0]          # labelled by the START of the hour
+    assert hourly_kw.index[0] == index[0]          # labeled by the START of the hour
 
 
 NASA_UNITS = {"T2M": "C", "RH2M": "%", "PRECTOTCORR": "mm/hour", "CLOUD_AMT": "%",

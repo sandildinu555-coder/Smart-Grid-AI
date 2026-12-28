@@ -1,4 +1,4 @@
-"""Isometric projection maths: tile grid <-> isometric pixels.
+"""Isometric projection math: tile grid <-> isometric pixels.
 
 "Screen" here means isometric pixel space BEFORE the camera.
 The full path from a tile to the window is:
@@ -13,7 +13,7 @@ Conventions (see docs/decisions.md):
 - screen_to_grid uses math.floor, so points off the map give negative or
   too-large tiles instead of snapping onto tile 0.
 
-No Pygame in this file: it is pure maths, so it is easy to test.
+No Pygame in this file: it is pure math, so it is easy to test.
 """
 
 import math

@@ -19,10 +19,10 @@ It also keeps the last 24 simulated hours, one point a minute, for the Graphs ta
 and what the Control Panel reports about today (bridge/control_room/grid_report.py):
 the energy since midnight and the brain's forecast against the measured need.
 
-SNAPSHOTS (Stage 7B): every 15 simulated minutes it saves a copy of the whole
-grid (equipment, brain, meters, today's counters). A what-if (control_room/
-what_if.py) starts from the copy taken ~24 h ago and re-runs those hours with
-other weather. Taking a copy never changes the grid itself.
+SNAPSHOTS: every 15 simulated minutes it saves a copy of the whole grid
+(equipment, brain, meters, today's counters). A what-if
+(bridge/control_room/what_if.py) starts from the copy taken ~24 h ago and re-runs
+those hours with other weather. Taking a copy never changes the grid itself.
 Engine side: never imports Pygame. The wiring: it imports both the world and the
 brain, and passes only city_ai_messages between them.
 """

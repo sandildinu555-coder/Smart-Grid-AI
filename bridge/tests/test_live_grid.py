@@ -73,7 +73,7 @@ def test_the_history_keeps_one_point_a_minute():
 
 @NEEDS_DATA
 def test_the_graphs_and_the_control_panel_get_their_numbers(replay_engine, replay_tables):
-    """Stage 7A: every Graphs series is recorded, the three demand lines add up to the
+    """Every Graphs series is recorded, the three demand lines add up to the
     total, the weather row follows the engine's hour, and today's counters run."""
     from bridge.control_room.live_grid import SERIES
 

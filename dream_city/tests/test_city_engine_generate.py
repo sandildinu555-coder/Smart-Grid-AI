@@ -1,4 +1,4 @@
-"""Generate mode in the Virtual City Engine (step 5): the weather comes from a
+"""Generate mode in the Virtual City Engine: the weather comes from a
 generator, the demand from the demand model. Made-up tables: no dataset needed."""
 
 import pandas as pd

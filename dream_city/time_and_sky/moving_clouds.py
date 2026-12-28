@@ -9,7 +9,7 @@ means 40 % of the ground is in cloud shadow at any moment, on average.
 The whole pattern drifts with the wind. A point under a cloud loses the
 sun's direct beam (but keeps the light from the sky). This is what makes
 solar output jump up and down on a partly cloudy day, which is exactly
-the kind of fast change the grid brain will have to handle.
+the kind of fast change the grid brain has to handle.
 
 Coordinates are map tiles (col, row). Engine side: never imports Pygame.
 """

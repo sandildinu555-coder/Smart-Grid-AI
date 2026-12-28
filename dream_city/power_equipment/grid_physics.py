@@ -197,7 +197,7 @@ class GridEquipment:
                 bank.step(h, powers[bank.name])
 
     # ═══════════════════════════════════════════════════════════════════
-    # One LONG step: the what-if's quasi-steady physics (Stage 7B)
+    # One LONG step: the what-if's quasi-steady physics
     # ═══════════════════════════════════════════════════════════════════
 
     def coarse_step(self, dt: float, demand_kw: dict, solar_kw: dict) -> float:

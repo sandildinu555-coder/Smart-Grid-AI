@@ -1,4 +1,4 @@
-"""The LSTM weather generator (step 5): an hour-by-hour weather sampler.
+"""The LSTM weather generator: an hour-by-hour weather sampler.
 
 An LSTM reads the weather one hour at a time. After each hour it predicts a
 probability distribution for the NEXT hour of all six weather values; we draw
@@ -6,7 +6,7 @@ one sample from it, feed the sample back in as the "current" hour, and repeat.
 That is autoregressive generation: like a language model writing a sentence
 word by word, this writes a year hour by hour.
 
-How each value is modelled (so that physics can't be broken):
+How each value is modeled (so that physics can't be broken):
 
     temperature   a mixture of Gaussians in deg C
     humidity      a mixture of Gaussians on logit(h / 100): any sample maps
@@ -25,7 +25,7 @@ already drawn for that hour: temperature -> humidity -> cloud -> rain ->
 sunlight -> wind. So a rainy hour gets clouds and dim sun in the same hour,
 not just "on average".
 
-Temperature, humidity, cloud and wind are modelled as ANOMALIES: departures
+Temperature, humidity, cloud and wind are modeled as ANOMALIES: departures
 from a smooth normal for that hour of that day of the year (fit_scalers), the
 classic trick of weather generators since Richardson (1981). The seasons then
 come from the normal; the LSTM only has to make realistic departures.
@@ -67,7 +67,7 @@ from dream_city.weather.weather_generator import (
 
 # What the network reads about one hour, in this order (all standardised).
 STATE = ("temp", "humidity", "cloud", "wet", "rain", "k", "wind")
-# These four are modelled as departures from their normal for the hour and day of the year.
+# These four are modeled as departures from their normal for the hour and day of the year.
 SEASONAL = ("temp", "humidity", "cloud", "wind")
 # The chain: each head sees the network's memory plus this many of the same
 # hour's STATE values, already drawn (rain draws two: wet, then how much).
@@ -341,7 +341,7 @@ def one_step_shifts(net: WeatherNet, series, skip: int = 24) -> dict:
 
     In free running every hour is built on the one before. Temperature's
     hour-to-hour persistence is ~0.99, so a small bias b in each one-step
-    prediction piles up towards b / (1 - 0.99) = 100 b: a bias of 0.02 standard
+    prediction piles up toward b / (1 - 0.99) = 100 b: a bias of 0.02 standard
     deviations, invisible in the NLL, turns a whole generated year ~2 C too
     warm. So after training we measure, for every head, how far its predicted
     mean sits from the real next hour on average (and for rain-or-not, the logit

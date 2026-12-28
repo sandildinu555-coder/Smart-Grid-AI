@@ -51,7 +51,7 @@ def normalize_size_factors(raw: np.ndarray, homes: np.ndarray) -> np.ndarray:
     Raises ValueError if any factor or home count is not positive, or if the
     two arrays have different lengths.
 
-    Written by Claude on build night; rewriting it is a drill in docs/walkthrough.md.
+    Implementation generated with Claude Code; see docs/decisions.md.
     Its tests are in dream_city/tests/test_house_tiles.py.
     """
     raw = np.asarray(raw, dtype=float)
@@ -90,7 +90,7 @@ class HouseTiles:
     """The town's house tiles and their fixed, seeded numbers (dream_city/settings/city.yaml).
 
     ids, homes               the app's tiles (homes_01 ... homes_20) and homes on each
-    size_factors, weights    raw size factor per tile, and its normalised share
+    size_factors, weights    raw size factor per tile, and its normalized share
     panel_kw_per_home        rooftop solar on each tile's roofs, kW DC per home
     """
     ids: list

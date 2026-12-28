@@ -7,7 +7,7 @@ A power company sizes its plant from its history and checks the datasheets
 datasheet table:
 
   1. REACTOR    the plant covers the whole city with ZERO solar in LIVE 2026:
-                peak total demand x 1.15 (the brief's 15 % margin), shared by
+                peak total demand x 1.15 (15 % design margin), shared by
                 the plant's modules (2), each rounded up
   2. MODULES    on how many 2024 days one module is enough (the daily
                 planner's rule), and the surplus below the running modules'
@@ -41,7 +41,7 @@ import pandas as pd
 
 from bridge.folders import DATA_FOR_THE_AI
 
-MARGIN = 1.15                      # the brief: cover the peak with zero solar + 15 %
+MARGIN = 1.15                      # design margin: cover the peak with zero solar + 15 %
 LIVE_YEAR, LIVE_SERVERS_KW = 2026, 30_000.0
 DC_DROP_TO = 0.10                  # scenario d: the data center falls to 10 % of its load
 LEAD_BANK_MW = 4.0                 # the lead bank keeps its 4 MW (inertia + small corrections)

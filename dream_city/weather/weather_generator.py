@@ -1,4 +1,4 @@
-"""The weather generator: new, realistic years of Houston weather (step 5).
+"""The weather generator: new, realistic years of Houston weather.
 
 Replay mode can only show 2022-2024 as they happened. Generate mode needs
 weather that never happened but COULD have: a new year with Houston's
@@ -171,7 +171,7 @@ class AnalogDaysGenerator:
          (temperature, humidity, cloud; each divided by its training spread).
          Keep the k = sqrt(n) closest candidates and pick one at random with
          probability proportional to 1/rank (the closest is twice as likely as
-         the second). This is the k-nearest-neighbour bootstrap of Lall and
+         the second). This is the k-nearest-neighbor bootstrap of Lall and
          Sharma (1996): a new day follows a day like the one we just made.
       3. Copy the candidate's 24 hours. Sunlight is copied as its clear-sky
          index k and multiplied by D's own clear-sky curve, so the sun rises and
@@ -260,7 +260,7 @@ class GeneratedWeather:
     Year Y is generated the first time any moment in it is asked for, with
     seed + Y (every year differs; the same seed always gives the same years),
     and LEAD_HOURS of weather before Jan 1, so the demand model has its week of
-    history from the first hour. Two neighbouring years are generated
+    history from the first hour. Two neighboring years are generated
     separately, so New Year's Eve -> New Year's Day is a seam.
 
     .at(moment)        BaseWeather between hour middles (a generated year is

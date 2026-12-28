@@ -3,10 +3,10 @@
 REPLAY    Recorded Houston data (2022-2024), from the first hour. Pauses at
           the end of the data.
 LIVE      From the laptop's clock now, on generated (LSTM) weather.
-SCENARIO  Coming soon: the button is drawn greyed out and ignores clicks. Its
+SCENARIO  Coming soon: the button is drawn grayed out and ignores clicks. Its
           date pickers and presets are kept below for when it comes back.
 
-No weather sliders here (Stage 7A). WHY: you can't change the weather of a
+No weather sliders here. WHY: you can't change the weather of a
 running grid. "What if it were cloudier?" is asked from the Graphs tab's
 CONTROLS window, on a copy of the world; the real city never changes.
 
@@ -80,7 +80,7 @@ class ControlPanel:
         self.faster_button = pygame.Rect(X0 + 230, 186, 36, 32)
         self.reset_button = pygame.Rect(X0 + 276, 186, 90, 32)
 
-        # SCENARIO pickers: month, day, hour, minute (each: minus, plus). Kept, unused for now.
+        # SCENARIO pickers: month, day, hour, minute (each: minus, plus). Unused while SCENARIO is disabled.
         self.pickers = []
         for i, unit in enumerate(("month", "day", "hour", "minute")):
             x = X0 + i * 122
@@ -180,9 +180,10 @@ class ControlPanel:
     # ------------------------------------------------------------------ the tab
 
     def draw(self, screen, modes, conditions, state, fleet, grid=None):
-        """modes: the ModeController; conditions: the weather right now (core.conditions.Conditions);
-        state: the Virtual City Engine's CityState for this hour; grid: the live grid
-        (control_room.LiveGrid), for the forecast, the energy, the plan and the brain log."""
+        """modes: the ModeController; conditions: the weather right now
+        (dream_city.weather.live_weather.Conditions); state: the Virtual City Engine's
+        CityState for this hour; grid: the live grid (bridge.control_room.live_grid.LiveGrid),
+        for the forecast, the energy, the plan and the brain log."""
         clock = modes.clock
         pygame.draw.rect(screen, (24, 36, 54), PANEL, border_radius=12)
 

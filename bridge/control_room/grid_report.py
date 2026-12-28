@@ -1,4 +1,4 @@
-"""What the Control Panel reports about the grid today (Stage 7A), engine side.
+"""What the Control Panel reports about the grid today (engine side).
 
 Three read-outs, all from what the control room already sees every second:
 

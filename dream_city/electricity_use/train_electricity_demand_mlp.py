@@ -2,7 +2,7 @@
 
     python dream_city/electricity_use/train_electricity_demand_mlp.py
 
-The honest protocol, in order:
+Evaluation protocol, in order:
   1. Choose each model's settings by training on 2022 and scoring on 2023.
   2. Refit every chosen model on 2022-2023 (the training years).
   3. Score each model ONCE on 2024 (the test year): MAE, RMSE, MAPE.

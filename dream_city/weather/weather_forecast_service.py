@@ -17,7 +17,7 @@ lead hours, an AR(1) process with hour-to-hour correlation rho (persistence):
     z(0) ~ N(0, 1)
     z(k) = rho * z(k-1) + sqrt(1 - rho^2) * e(k),      e(k) ~ N(0, 1)
 
-z has a standard deviation of exactly 1 at every lead hour, and neighbouring
+z has a standard deviation of exactly 1 at every lead hour, and neighboring
 hours are wrong in the same direction. The error is
 
     error(lead) = sd(lead) * z(lead)

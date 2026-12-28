@@ -2,7 +2,7 @@
 
 The brain only ever sees MeterReading / GridStatus and answers with a Command;
 these tests wire it to the world-side equipment (dream_city/power_equipment) the way the
-stress tests do. Every rule from the brief has a test here.
+stress tests do. The design's main rules are tested here.
 """
 
 import numpy as np
@@ -142,7 +142,8 @@ def test_after_a_reactor_trip_the_never_shed_buildings_stay_on():
 def test_the_data_center_is_cut_before_any_homes():
     """No armed scheme here: the brain itself must reach for the data center first.
     (21.7 MW of load: small enough for the 26 MW of flywheels to hold the first
-    second after the trip, so the brain gets to act. With more, see test_grid.py.)"""
+    second after the trip, so the brain gets to act. With more, see
+    dream_city/tests/test_grid_physics.py.)"""
     config = load_brain_config()
     config["controller"]["priorities"]["arm_on_reactor_trip"] = []
     eq, b, watch = simulate(town(dc_kw=15_000.0), 900, 21.7, events={60: [lambda e: e.trip_reactor("test")]},

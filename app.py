@@ -165,7 +165,7 @@ def house_tile_items(building, state, engine, tile_sun):
 
 
 def building_items(building, state, grid=None):
-    """The inspector's items for any other building (the same information as before, in full words).
+    """The inspector's items for any other building, in full words.
     The utility's equipment (nuclear plant, flywheels, battery) shows the live grid's numbers."""
     equipment = equipment_items(building.id, grid)
     if equipment is not None:
@@ -440,7 +440,7 @@ def main(max_frames=None, screenshot=None, view="city", select=None, start=None,
             if current_view == "control" and control_panel.handle_event(event, modes):
                 continue
 
-            # The Graphs page: scrolling, and the CONTROLS button (the what-if window: Stage 7B).
+            # The Graphs page: scrolling, and the CONTROLS button (the what-if window).
             if current_view == "graphs":
                 used = graphs_view.handle_event(event)
                 if used == "controls" and conditions is not None:
@@ -643,7 +643,7 @@ def main(max_frames=None, screenshot=None, view="city", select=None, start=None,
             (790, 36), MUTED_COLOUR
         )
 
-        # The top bar shows the grid's frequency (and the brain's mode), not a mismatch any more.
+        # The top bar shows the grid's frequency and the brain's mode.
         if grid.status is not None:
             hz = grid.status.frequency_hz
             word, colour = frequency_state(hz, grid.sheets["grid"]["frequency_hz"])

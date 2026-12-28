@@ -341,7 +341,7 @@ class BoostedForecaster:
 # ═══════════════════════════════════════════════════════════════════════════
 
 class Scaler:
-    """Standardise with the TRAINING rows' mean and spread: (x - mean) / sd.
+    """Standardize with the TRAINING rows' mean and spread: (x - mean) / sd.
     WHY training rows only: the validation and test sets must not shape the model."""
 
     def __init__(self, mean, sd):
@@ -406,8 +406,8 @@ def train_network(net, inputs, y, val_inputs, val_actual_kw, decode, settings: d
 class MLPForecaster:
     """A small fully connected net on the tabular features (PyTorch).
 
-    Inputs standardised with the training rows; the target (level or change)
-    standardised too, so every number the net sees is around 0 +- 1.
+    Inputs standardized with the training rows; the target (level or change)
+    standardized too, so every number the net sees is around 0 +- 1.
     WHY an MLP after the trees: it can extrapolate a little (its output is a
     weighted sum, not a leaf average), so it may handle the new level better
     than boosting even when predicting the level.
@@ -507,7 +507,7 @@ def _seq2seq(n_encoder: int, n_decoder: int, hidden: int, dropout: float):
 class LSTMForecaster:
     """Seq2seq LSTM: reads the last 168 hours, writes the next 24 (PyTorch).
 
-    Every input feature is standardised with the training forecasts; the
+    Every input feature is standardized with the training forecasts; the
     target (level or change) too. Early stopping on the validation MAE.
     """
     family = "lstm"

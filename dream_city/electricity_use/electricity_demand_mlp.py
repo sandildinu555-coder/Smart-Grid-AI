@@ -43,7 +43,7 @@ import pandas as pd
 from pandas.tseries.holiday import USFederalHolidayCalendar
 
 TZ = "America/Chicago"
-# What the model learns: human behaviour, which has no formula. The data center
+# What the model learns: human behavior, which has no formula. The data center
 # is NOT a target, on purpose: its power is physics we can write down
 # (IT + IT / COP(T) + overheads, dream_city/electricity_use/data_center_power.py), so a
 # network would only learn that formula back, with errors, and couldn't follow
@@ -196,7 +196,7 @@ class BoostedDemand:
 class MLPDemand:
     """A small PyTorch network: features -> (one house's kW, business kW).
 
-    Inputs are standardised with means and spreads from the TRAINING rows only.
+    Inputs are standardized with means and spreads from the TRAINING rows only.
     Each output is softplus(...) x that target's training mean, so it can never
     be negative and starts near a sensible size.
     """

@@ -1,4 +1,4 @@
-"""The demand model: features without peeking, honest metrics, the hockey stick."""
+"""The demand model: features without data leakage, error metrics checked by hand, the hockey-stick response."""
 
 import numpy as np
 import pandas as pd

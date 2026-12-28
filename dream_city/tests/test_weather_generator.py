@@ -1,5 +1,5 @@
 """The weather generator's shared pieces, the analog-days baseline and the
-engine-facing GeneratedWeather (step 5). Small made-up weather: no dataset needed."""
+engine-facing GeneratedWeather. Small made-up weather: no dataset needed."""
 
 import numpy as np
 import pandas as pd

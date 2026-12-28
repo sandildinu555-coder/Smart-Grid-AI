@@ -135,7 +135,7 @@ def test_a_new_year_is_written_with_a_message(town):
 
 
 def test_the_real_city_never_gets_a_weather_override(town):
-    """Stage 7A: no sliders on the Control Panel. Even if the drawn weather's controls
+    """The Control Panel has no sliders. Even if the drawn weather's controls
     are moved, the clock running never turns them into engine overrides (the what-if
     works on a copy of the world instead)."""
     modes = make_modes(town)

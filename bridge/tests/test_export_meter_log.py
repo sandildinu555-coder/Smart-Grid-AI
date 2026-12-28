@@ -129,7 +129,7 @@ def test_the_exported_files_cover_every_recorded_hour():
 @needs_brain_data
 def test_houstons_cloud_forecast_is_worse_than_its_temperature_forecast():
     """Relative to how much each one varies in Houston, the day-ahead cloud error
-    is several times the temperature error (the user's spec; see weather_forecast_service.py)."""
+    is several times the temperature error (by design; see weather_forecast_service.py)."""
     log = pd.read_csv(OUT_DIR / METER_LOG, usecols=["timestamp_utc", "temp_c", "cloud_pct"]).set_index("timestamp_utc")
     forecasts = pd.read_csv(OUT_DIR / WEATHER_FORECAST)
     last_lead = forecasts[forecasts["lead_h"] == 23]

@@ -1,11 +1,11 @@
-# The grid brain's rules: Sandil's algorithm. Every tunable number of the brain lives here.
+# The grid brain's rules. Every tunable number of the brain lives here.
 #
 # THE BIG RULE: the brain is a power company running a city it cannot see inside.
 # It reads ONLY:
 #   smart_grid_ai/data_for_the_ai/      its meter log, area meters and weather forecasts
 #                                       (written on the city's side by bridge/export_meter_log.py)
 #   smart_grid_ai/settings/brain.yaml   this file: its own rules
-#   bridge/settings/grid.yaml           the datasheets of its own equipment (stage 3)
+#   bridge/settings/grid.yaml           the datasheets of its own equipment
 # It never reads dream_city/settings/city.yaml and never imports the city's code:
 # smart_grid_ai/tests/test_black_box_rule.py fails if it does.
 
@@ -103,7 +103,7 @@ controller:
     emergency_floor: 0.10         # only in an EMERGENCY may it go down to the hard 10 % limit
     normal_ceiling: 0.80          # it may soak up surplus solar up to 80 %; above that only in an
                                   # emergency (the hard maximum stays 90 %, bridge/settings/grid.yaml)
-    before_peak: 0.80             # the brief: charge up before the evening peak (the most dangerous hours:
+    before_peak: 0.80             # design rule: charge up before the evening peak (the most dangerous hours:
                                   # the need is highest and the reactor has the least room left)
     charge_hours: 3               # spread that charge over the 3 hours before the forecast peak
     keep_high_hours: 6            # ASSUMPTION: solar soaked up in the 6 hours before the peak is KEPT for
@@ -162,7 +162,7 @@ controller:
     normal_floor_kw: 100          # "normal" is never taken below 100 kW (a tile exporting at noon reads ~0)
     common_mode_areas: 5          # 5+ areas jumping together is the weather (a cloud), not a fault
 
-  # Who is cut, in which order (the brief).
+  # Who is cut, in which order (docs/PROJECT_BRIEF.md).
   priorities:
     protected: [hospital, police, town_hall]   # never shed (they have backup generators if isolated)
     school: school                             # disconnected ONLY if the school itself is the fault

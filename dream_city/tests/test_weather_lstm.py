@@ -1,4 +1,4 @@
-"""The LSTM weather generator (step 5): its distributions, its NumPy sampler and
+"""The LSTM weather generator: its distributions, its NumPy sampler and
 its physics. A tiny network on made-up weather: no dataset needed."""
 
 import math

@@ -1,4 +1,4 @@
-"""Sandil's drill: write season_for() in dream_city/data_to_train_the_city/build_dataset.py until these pass.
+"""Tests for season_for() in dream_city/data_to_train_the_city/build_dataset.py.
 
     pytest dream_city/tests/test_season_for.py
 """

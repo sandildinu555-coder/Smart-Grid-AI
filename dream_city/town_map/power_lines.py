@@ -4,7 +4,7 @@ Nodes are buildings and junctions (points where lines meet).
 Edges are power lines. The graph is undirected: power can flow either way.
 
 Stored as a plain adjacency dict, {node_id: set of neighbour ids}, so the
-whole structure is visible and there is no library to learn.
+whole structure is easy to inspect and needs no graph library.
 
 Engine side: never imports Pygame.
 """

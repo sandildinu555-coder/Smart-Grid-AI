@@ -112,7 +112,7 @@ def test_the_snow_slider_falls_as_snow_only_when_cold(weather, air, share):
 
 
 def test_rain_and_snow_are_separate_sliders(weather):
-    """Stage 7B: a hand-set rain stays rain, even below freezing (freezing rain);
+    """A hand-set rain stays rain, even below freezing (freezing rain);
     snow comes only from the snow slider."""
     live = LiveWeather(weather)
     live.controls.set("temperature", temperature_slider(-3))

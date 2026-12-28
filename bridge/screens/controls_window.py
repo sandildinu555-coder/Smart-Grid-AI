@@ -1,6 +1,6 @@
 """The CONTROLS window: choose a what-if weather, see it on the city, APPLY it to the graphs.
 
-It opens ON TOP of the Graphs tab (Stage 7B).
+It opens ON TOP of the Graphs tab.
 
 LEFT   a live view of the city that SHOWS the chosen weather: the cloud layer
        and its shadows (more clouds = darker, thicker), animated rain, animated
@@ -282,7 +282,7 @@ class ControlsWindow:
         self._button(screen, self.cancel_button, "CANCEL", BUTTON)
 
     def _snow_warning(self, c) -> str | None:
-        """Pushback, physics: snow needs cold air."""
+        """A warning when part of the chosen snow would fall as rain (it is too warm), else None."""
         if "snow" not in self.touched or snow_cm_h(self.positions["snow"]) < 0.05:
             return None
         if c.snow_share >= 0.999 or c.precip_mm_h <= 0:

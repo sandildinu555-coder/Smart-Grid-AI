@@ -3,7 +3,7 @@
     python dream_city/weather/train_weather_lstm.py            # the full run (a few minutes)
     python dream_city/weather/train_weather_lstm.py --quick    # a fast check of the pipeline; saves nothing
 
-The honest protocol, in order. 2024 is touched once, at the very end:
+Evaluation protocol, in order. 2024 is used once, at the very end:
   1. Selection: fit the LSTM on 2022 and score its next-hour NLL on 2023 after
      every epoch; keep the best epoch count.
   2. Validation judge: with generators built from 2022 only (analog days and

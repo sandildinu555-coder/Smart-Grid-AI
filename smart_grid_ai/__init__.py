@@ -1,4 +1,4 @@
-"""The AI: Sandil's own algorithm, a power company running a city it can't see inside.
+"""The AI: a power company running a city it can't see inside.
 
 THE BIG RULE: the AI sees only what a real utility sees: its meter readings,
 the weather it observed, a weather FORECAST, the calendar and its own

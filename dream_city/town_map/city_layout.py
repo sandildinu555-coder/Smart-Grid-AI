@@ -74,8 +74,8 @@ class Building:
     def power_kw_at(self, sim_hour):
         """Power pushed into the grid at a sim time, in kW.
 
-        FAKE for now: always the constant from city.yaml. Real models
-        (solar, demand, data center) will override this later.
+        Always the constant from city.yaml. While the app runs, the live values
+        come from the Virtual City Engine (dream_city/city_engine.py).
         """
         return self.power_kw
 
@@ -361,7 +361,7 @@ def _build_network(buildings, line_spec, house_spec, house_columns):
     for a, b in line_spec.get("lines", []):
         network.add_line(a, b)
 
-    # The neighbourhood bus: source -> feeder_1 -> feeder_2 -> ...
+    # The neighborhood bus: source -> feeder_1 -> feeder_2 -> ...
     # Each feeder junction then drops straight down its column of house tiles.
     if house_spec and house_columns:
         feeder = house_spec["feeder"]

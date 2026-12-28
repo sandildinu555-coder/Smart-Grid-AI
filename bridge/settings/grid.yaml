@@ -2,7 +2,7 @@
 #
 # Read by the simulated equipment (dream_city/power_equipment/, the world side)
 # AND by the grid brain: a power company knows its own equipment's limits.
-# Units: MW, MWh, seconds, Hz. Every number marked ASSUMPTION is our modelling
+# Units: MW, MWh, seconds, Hz. Every number marked ASSUMPTION is our modeling
 # choice, with the reason; the rest comes from the project brief.
 # bridge/size_equipment.py checks these sizes against the 2024 data and LIVE 2026.
 
@@ -56,11 +56,11 @@ nuclear_plant:
   overspeed_deadband_hz: 0.036 # ASSUMPTION: ERCOT's governor deadband
   inertia_h_s: 4.0             # ASSUMPTION: each module's own turbine-generator, H on its own rating.
                                # Steam units: 2-9 s
-  start_hours: 6.0             # ASSUMPTION: from hot standby to synchronised takes ~6 hours (heating the
+  start_hours: 6.0             # ASSUMPTION: from hot standby to synchronized takes ~6 hours (heating the
                                # coolant and the steam lines, then rolling the turbine). WHY it matters: the
                                # number of modules is a DAY-AHEAD decision (the daily planner's), never a
                                # second-by-second one
-  # A module that has just synchronised LOADS up from 0 to its floor at its normal ramp, and one that
+  # A module that has just synchronized LOADS up from 0 to its floor at its normal ramp, and one that
   # stops UNLOADS from its floor to 0 the same way: 50 % / 5 % per min = 10 minutes. WHY: connecting
   # or dropping a whole 13.8 MW floor at once would be a sudden change as big as a fault.
 
@@ -68,9 +68,9 @@ nuclear_plant:
 # The battery (dream_city/power_equipment/battery.py): minutes, dispatched by the brain
 # ─────────────────────────────────────────────────────────────────────────────
 battery:
-  power_mw: 10.0               # the brief (stage 6): 10 MW. bridge/size_equipment.py checks it against the
+  power_mw: 10.0               # brief: 10 MW. bridge/size_equipment.py checks it against the
                                # 2024 forecast misses, the midday surplus and a module trip
-  energy_mwh: 20.0             # the brief (stage 6): 20 MWh (two hours at full power)
+  energy_mwh: 20.0             # brief: 20 MWh (two hours at full power)
   round_trip_efficiency: 0.88  # ASSUMPTION: lithium-ion AC-to-AC is 85-90 %; split evenly between
                                # charging and discharging (sqrt(0.88) = 0.938 each way)
   soc_limits: [0.10, 0.90]     # brief: the HARD state-of-charge limits (the battery's own management
@@ -159,7 +159,7 @@ app:
                                # there instead of simulating every second in between
   history_hours: 24            # the Graphs tab shows the last 24 simulated hours, one point a minute
   snapshot_every_min: 15       # the live grid saves a copy of itself (equipment, brain, meters) every 15
-                               # simulated minutes, so a what-if can start ~24 h back (Stage 7B). ~10 ms each
+                               # simulated minutes, so a what-if can start ~24 h back. ~10 ms each
   what_if_step_s: 30.0         # ASSUMPTION: the what-if's time step. WHY 30 s: re-running 24 h at the real
                                # grid's 1 s / 0.1 s detail takes ~3 min on a laptop (2.1 ms per simulated
                                # second); the brain deciding every 30 s instead of every second moved the

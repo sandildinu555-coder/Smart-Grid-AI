@@ -3,7 +3,7 @@
     python smart_grid_ai/nuclear_forecaster/train_nuclear_forecaster.py            (about 7 minutes)
     python smart_grid_ai/nuclear_forecaster/train_nuclear_forecaster.py --quick    (tiny settings, for a smoke test)
 
-The honest protocol (the same as dream_city/electricity_use/train_electricity_demand_mlp.py):
+Evaluation protocol (the same as dream_city/electricity_use/train_electricity_demand_mlp.py):
   1. One sample per day: issued at 00:00 Houston, the 168 hours of meter log
      before it, that day's 24-hour weather forecast, and the 24 hours that
      really happened (the answer).
@@ -13,7 +13,7 @@ The honest protocol (the same as dream_city/electricity_use/train_electricity_de
      training early.
   4. The New Year backtest: the same setup one year earlier. Train each
      contestant again on 2022 only and score it on Jan-Feb 2023, which holds
-     the data center's 10 -> 15 MW step (the thing 2024 will throw at it).
+     the data center's 10 -> 15 MW step (the kind of step 2024 brings).
   5. The winner = the lowest mean of the validation MAE and the backtest MAE.
      2024 never chooses.
   6. Score every contestant ONCE on 2024, with every metric.

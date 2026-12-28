@@ -27,7 +27,7 @@ from pvlib import solarposition
 
 # The sun "rises" when its top edge touches the horizon. Refraction lifts it
 # by 34 arcminutes and its radius is 16 arcminutes, so that happens when the
-# centre is 0.8333 degrees below the geometric horizon.
+# center is 0.8333 degrees below the geometric horizon.
 SUNRISE_ELEVATION = -0.8333
 
 CIVIL_TWILIGHT = -6.0          # enough light to work outdoors

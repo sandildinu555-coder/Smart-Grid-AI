@@ -1,4 +1,4 @@
-"""The SKY panel in the top-left corner of the map, plus a compass.
+"""The SKY panel in the bottom-left corner of the map, plus a compass.
 
 Shows where the Sun and Moon are right now on a strip of sky that runs all
 the way round the horizon:

@@ -163,7 +163,7 @@ def calendar(times_utc, zone: str) -> pd.DataFrame:
     hour, weekday (0 = Monday), is_weekend, is_holiday, season, day_of_year,
     plus sine/cosine pairs so 23:00 sits next to 00:00 and 31 Dec next to 1 Jan.
     WHY the circles: to a model, hour 23 and hour 0 look 23 apart as plain
-    numbers, but they are one hour apart; on a circle they are neighbours.
+    numbers, but they are one hour apart; on a circle they are neighbors.
     """
     local = as_utc(times_utc).tz_convert(zone)
     day = local.normalize().tz_localize(None)

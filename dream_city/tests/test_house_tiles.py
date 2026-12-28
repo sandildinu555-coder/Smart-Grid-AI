@@ -1,6 +1,6 @@
 """Tests for dream_city.electricity_use.house_tiles.
 
-The normalize_size_factors tests check Sandil's function:
+The normalize_size_factors tests check each tile's share of the town's demand:
 
     pytest dream_city/tests/test_house_tiles.py
 """
@@ -34,7 +34,7 @@ def test_a_bad_range_is_rejected():
         draw_size_factors(20, 1.2, 0.8, seed=1)
 
 
-# ---------------------------------------------------------------- Sandil's normalize_size_factors
+# ---------------------------------------------------------------- normalize_size_factors
 
 def test_the_weights_add_up_to_one():
     weights = normalize_size_factors(np.array([0.8, 1.2, 1.0]), np.array([100, 100, 100]))
@@ -87,7 +87,7 @@ def test_each_tile_gets_its_weight_times_the_total():
 
 
 def test_twenty_seeded_tiles_add_up_to_the_town_every_hour():
-    # Uses Sandil's function: the tiles must rebuild the town total, hour by hour.
+    # End to end: the tiles must rebuild the town total, hour by hour.
     town = pd.Series(np.random.default_rng(0).uniform(800, 10_000, size=48), index=hours(48))
     weights = normalize_size_factors(draw_size_factors(20, 0.8, 1.2, seed=2026), np.full(20, 100))
     tiles = tile_demand_kw(town, weights, [f"homes_{i:02d}" for i in range(1, 21)])

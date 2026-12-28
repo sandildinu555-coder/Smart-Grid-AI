@@ -11,8 +11,8 @@ models use, built from pvlib's implementations:
      model). Hot cells make less power, by each panel's datasheet
      temperature coefficient.
   4. DC power: datasheet Pmax x (sunlight / 1000) x temperature factor, with
-     the panel's low-light behaviour (PVWatts DC model, Marion's correction).
-  5. System losses (dust, wiring, mismatch...) and the panels' ageing.
+     the panel's low-light behavior (PVWatts DC model, Marion's correction).
+  5. System losses (dust, wiring, mismatch...) and the panels' aging.
   6. Inverter: DC -> AC through its real efficiency curve, capped at its
      rating. On bright, cool days the panels can make more than the inverter
      can pass. That is "clipping".
@@ -215,7 +215,7 @@ def roof_power(roofs, weather, settings, air_temperature_c=None, wind_speed_m_s=
         poa        sunlight reaching the panel surface, W/m2
         effective  sunlight that gets into the cells (after glass reflection), W/m2
         cell_temp  deg C
-        dc_w       DC power after losses and ageing, W
+        dc_w       DC power after losses and aging, W
         ac_w       AC power out of the inverter(s), W
         clipped_w  power lost because the inverter was at its limit, W
     """
@@ -270,7 +270,7 @@ def roof_power(roofs, weather, settings, air_temperature_c=None, wind_speed_m_s=
     dc = pvsystem.pvwatts_dc(effective, cell_temp, roofs.pdc0_w, roofs.gamma,
                              k=roofs.low_light_k, cap_adjustment=True)
 
-    # 5. System losses, dirt, first-year LID, yearly ageing, and snow on the panels
+    # 5. System losses, dirt, first-year LID, yearly aging, and snow on the panels
     #    (with per-panel electronics a buried panel just drops out: loss = cover).
     age = _age_years(roofs.install_year, weather.local.date())
     dirt = settings.soiling if soiling is None else soiling
@@ -459,7 +459,7 @@ class RooftopSolarFleet:
                      for key, micro in zip(self.panel_key, is_micro)]
         self.inverter_key = np.array([inv.key for inv in inverters])
 
-        # --- Install year (drives ageing) --------------------------------
+        # --- Install year (drives aging) ---------------------------------
         years = fleet["install_years"]
         ntype = np.array([p.n_type for p in panels])
         lo = np.where(ntype, years["n-type"][0], years["p-type"][0])

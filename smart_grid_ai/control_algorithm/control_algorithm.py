@@ -6,7 +6,7 @@ LOOP A: THE PLANNER (once a day, at 00:00 Houston)
         starting or stopping a module takes hours, so only the planner decides);
       - a nuclear schedule inside the running modules' limits (50-100 % of rated);
       - a battery plan: rest at 50-60 %, charge to 80 % before the evening peak;
-      - each area's NORMAL level for every hour (to recognise a fault).
+      - each area's NORMAL level for every hour (to recognize a fault).
 
 LOOP B: THE DISPATCHER (every second)
     It measures (MeterReading + GridStatus), then climbs a ladder:
@@ -150,7 +150,7 @@ class Rooms:
 
 
 class GridBrain:
-    """Sandil's grid brain: Loop A (planner) and Loop B (dispatcher).
+    """The grid brain: Loop A (planner) and Loop B (dispatcher).
 
     config       smart_grid_ai/settings/brain.yaml (load_brain_config())
     datasheets   bridge/settings/grid.yaml (load_grid_datasheets()): its own equipment
@@ -812,7 +812,7 @@ class GridBrain:
     def _last_resort(self, t, m: Measured, rooms: Rooms, status, out, needed: float, why: str):
         """Everything sheddable is already off. If storage can still carry the
         never-shed buildings, keep them on. If not (reactor tripped AND battery
-        empty AND flywheels at their floor), de-energise the grid in a controlled
+        empty AND flywheels at their floor), de-energize the grid in a controlled
         way: their own generators take over, and no machine is driven past a limit."""
         nothing_left = m.tripped and rooms.battery_out == 0.0 and all(v == 0.0 for v in rooms.bank_out.values())
         if not nothing_left:

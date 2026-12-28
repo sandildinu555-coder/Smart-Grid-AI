@@ -1,4 +1,4 @@
-"""Day/night lighting rules for the city view (pure maths, no window needed).
+"""Day/night lighting rules for the city view (pure math, no window needed).
 
 Compass on the map: +col = east, +row = south. The "left" wall faces south,
 the "right" wall faces east.

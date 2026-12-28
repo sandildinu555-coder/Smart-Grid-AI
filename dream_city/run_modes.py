@@ -11,10 +11,10 @@ LIVE      Starts at the laptop's clock, now. The weather is a generated year
           and the data center's formula.
 SCENARIO  Coming soon (the button is shown, disabled).
 
-Neither mode has weather sliders any more (Stage 7A). WHY: you can't change
-the weather of a running grid. The real city always runs on its own weather;
-"what if it were cloudier?" is asked on a COPY of the world, from the Graphs
-tab's CONTROLS window (Stage 7B), and never reaches this engine.
+Neither mode has weather sliders. WHY: you can't change the weather of a
+running grid. The real city always runs on its own weather; "what if it were
+cloudier?" is asked on a COPY of the world, from the Graphs tab's CONTROLS
+window, and never reaches this engine.
 
 ModeController owns the simulation clock, so the whole mode logic is engine
 side and testable without a window. The app only draws and forwards clicks.

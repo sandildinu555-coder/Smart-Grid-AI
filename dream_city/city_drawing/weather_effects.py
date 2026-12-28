@@ -170,9 +170,9 @@ class Precipitation:
 
 class CloudLayer:
     """The clouds themselves, seen from above (the CONTROLS window): the same cloud
-    field that casts the shadows, drawn as white-grey puffs a little up-sun of their
-    shadows. More cloud = more puffs, thicker and darker; fully overcast = one grey
-    veil. At night they are dark grey."""
+    field that casts the shadows, drawn as white-gray puffs a little up-sun of their
+    shadows. More cloud = more puffs, thicker and darker; fully overcast = one gray
+    veil. At night they are dark gray."""
 
     SHIFT = (-1.5, -1.5)          # ASSUMPTION: the cloud sits ~150 m from its shadow (a drawing choice)
 
@@ -183,7 +183,7 @@ class CloudLayer:
         xs, ys, shade = sample_shade(camera, view, live, conditions, self.SHIFT)
         day = smoothstep(-6.0, 8.0, conditions.sun.elevation)
         # Thicker and darker with more cover: a thin fair-weather cloud is bright white,
-        # an overcast deck is a grey, heavy layer.
+        # an overcast deck is a gray, heavy layer.
         white = (int(244 - 100 * cover), int(246 - 96 * cover), int(250 - 88 * cover))
         night = (38, 42, 54)
         rgb = tuple(int(n + (w - n) * day) for w, n in zip(white, night))
@@ -195,13 +195,13 @@ class Haze:
     """Haze, mist and fog: the farther away, the more of the view is hidden.
 
     The fraction hidden at distance d is 1 - exp(-3.912 d / V) (Koschmieder), V the
-    visibility (core.conditions.visibility_km). In this view the top of the screen
-    is the far side of town, so the veil thickens upward. It is drawn as one smooth
-    gradient (a 1-pixel-wide column of alphas, stretched), so there are no bands."""
+    visibility (dream_city.weather.live_weather.visibility_km). In this view the top of
+    the screen is the far side of town, so the veil thickens upward. It is drawn as one
+    smooth gradient (a 1-pixel-wide column of alphas, stretched), so there are no bands."""
 
     NEAR_KM, FAR_KM = 0.05, 0.4   # ASSUMPTION (drawing): the air the bottom and the top of the view look through.
                                   # WHY so short: we look DOWN on the town, through ~100 m of air near the
-                                  # bottom and a few hundred metres to the far side
+                                  # bottom and a few hundred meters to the far side
     STEPS = 64
 
     def draw(self, screen, viewport, conditions, visibility_km):

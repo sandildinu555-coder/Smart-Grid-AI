@@ -1,4 +1,4 @@
-"""Judging generated weather (step 5): what a year of weather must share with a real one.
+"""Judging generated weather: what a year of weather must share with a real one.
 
 A weather generator is not a forecaster. Its 8 July 2024 is a different day
 from the real 8 July 2024 (the real one had Hurricane Beryl), so an

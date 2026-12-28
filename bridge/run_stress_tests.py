@@ -50,15 +50,15 @@ REPORT = STRESS_TEST_REPORT
 BASELINE = LOGS / "baseline_stage5.json"          # stage 5's scorecard: one 40.6 MW reactor, 3 MW battery
 HOUR = pd.Timedelta(hours=1)
 
-# The events' sizes and timings: ASSUMPTIONs, chosen to test each rule of the brief.
+# Event sizes and timings (ASSUMPTIONs), chosen to exercise every rule of the design specification.
 NOISE, NOISE_TAU_S = 0.01, 30.0        # +-1 % on every meter, wandering over ~30 s
-TILE_FAULT_KW = 5_000.0                # the brief: +5 MW in house tile 7
+TILE_FAULT_KW = 5_000.0                # specification: +5 MW in house tile 7
 HOSPITAL_FAULT_KW = 3_000.0            # a short inside the hospital (~9x its normal draw)
 SCHOOL_FAULT_KW = 2_000.0              # a short inside the school
 REPAIR_MIN = 30                        # the repair crew fixes a fault 30 minutes after it starts
-DC_DROP_TO = 0.10                      # the brief: the data center falls to 10 % of its load...
+DC_DROP_TO = 0.10                      # specification: the data center falls to 10 % of its load...
 DC_BACK_AFTER_MIN, DC_BACK_OVER_MIN = 60, 10    # ...and comes back an hour later, over 10 minutes
-CLOUD_TO, CLOUD_DOWN_S, CLOUD_HOLD_MIN = 0.20, 60, 15   # the brief: -80 % in 60 s; it passes after 15 min
+CLOUD_TO, CLOUD_DOWN_S, CLOUD_HOLD_MIN = 0.20, 60, 15   # specification: -80 % in 60 s; it passes after 15 min
 SEED = 2026
 
 
@@ -101,7 +101,7 @@ SCENARIOS = [
 
 def city_hours(engine, first_utc, n_hours: int) -> tuple[pd.DataFrame, pd.DataFrame]:
     """REPLAY's hours: demand per area and rooftop solar per house tile (kW).
-    The same reading of an engine hour as the app's (control_room.city_meters.city_hour)."""
+    The same reading of an engine hour as the app's (bridge.control_room.city_meters.city_hour)."""
     from bridge.control_room.city_meters import city_hour
 
     hours = pd.date_range(first_utc, periods=n_hours, freq="h")
@@ -245,7 +245,7 @@ def run_scenario(sc: Scenario, engine, sheets: dict, config: dict, data: dict, m
 # ═══════════════════════════════════════════════════════════════════════════
 
 def scorecard(sc: Scenario, eq, brain, rec: Recorder, sheets: dict) -> dict:
-    """Every number the brief asks for. Safety breaks are counted in seconds; they must all be 0."""
+    """Every metric of one scenario. Safety breaks are counted in seconds; they must all be 0."""
     low, high = sheets["flywheels"]["speed_band"]
     soc_low, soc_high = sheets["battery"]["soc_limits"]
     speeds = np.vstack(list(rec.speeds.values()))
@@ -330,7 +330,7 @@ def plot_scenario(path: Path, sc: Scenario, rec: Recorder, start, k_event, sheet
     ax.axhspan(*bands["normal_band"], color=GRID, alpha=0.7, lw=0)
     for edge in bands["safe_band"]:
         ax.axhline(edge, color=MUTED, lw=0.8, ls="--")
-    # WHY blank after the switch-off: a de-energised grid has no frequency to draw.
+    # WHY blank after the switch-off: a de-energized grid has no frequency to draw.
     hz = np.where(rec.rows["grid_off"][:n] > 0, np.nan, rec.rows["hz"][:n])
     ax.plot(times, hz, color=BLUE, lw=1.0)
     if np.nanmax(rec.rows["grid_off"][:n]) > 0:

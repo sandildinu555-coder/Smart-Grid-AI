@@ -2,10 +2,10 @@
 
 The base weather comes from the Virtual City Engine (real Houston hours from
 the Dream City dataset, or the weather generator). Each of the five sliders
-is either AUTO (follow that base weather) or set by hand. Since Stage 7B they
-live in the Graphs tab's CONTROLS window and only ever change a what-if copy
-of the world (bridge/control_room/what_if.py) and its preview; the real city runs on
-AUTO. They run 0..100 (the project brief's spec) and map to real units:
+is either AUTO (follow that base weather) or set by hand. They live in the
+Graphs tab's CONTROLS window and only ever change a what-if copy of the world
+(bridge/control_room/what_if.py) and its preview; the real city runs on AUTO.
+They run 0..100 and map to real units:
 
     cloud        0..100 %      cloud cover (share of the sky)
     rain         0..50 mm/h    squared scale, so the light-rain end is easy to set

@@ -1,4 +1,4 @@
-"""The what-if (Stage 7B): a COPY of the world and the brain, re-run with other weather.
+"""The what-if: a COPY of the world and the brain, re-run with other weather.
 
 The promise to keep: the REAL simulation never changes. The first test runs the
 real grid twice, once alone and once while what-ifs are made and run from it every
@@ -210,7 +210,7 @@ def test_sunlight_follows_the_clouds(engine):
 
 @NEEDS_DATA
 def test_snow_on_a_hot_day_falls_as_rain(engine):
-    """Pushback, physics: the snow slider is snow only where it is cold enough."""
+    """Physics: the snow slider gives snow only where it is cold enough."""
     twin = engine_copy(engine)
     twin.set_override("snow", 3.0, since_utc=AFTERNOON)
     hot = twin.state_at(AFTERNOON).weather                                 # ~36 C in Houston in August

@@ -41,7 +41,7 @@ weather:
   all_snow_below_c: 0.0
   all_rain_above_c: 2.0
 
-  # Centimetres of new snow per centimetre of water. Baxter et al. (2005),
+  # Centimeters of new snow per centimeter of water. Baxter et al. (2005),
   # Weather and Forecasting 20:729, map this across the US: warm southern
   # snow is the wettest. Houston snow is rare and wet: 10.
   snow_to_liquid_ratio: 10
@@ -155,7 +155,7 @@ data_center:
   loss_fraction: 0.05      # UPS and transformers: 5 % of IT power
   other_fraction: 0.01     # lights and offices: 1 % of IT power
 
-# The neighbourhood: a grid of house tiles, each standing for many homes.
+# The neighborhood: a grid of house tiles, each standing for many homes.
 house_tiles:
   origin: [9, 15]          # back corner of the first tile
   grid: [5, 4]             # 5 across x 4 down = 20 tiles
@@ -165,7 +165,7 @@ house_tiles:
   power_kw_per_home: -1.2  # placeholder; the Virtual City Engine supplies the real draw
   # Virtual City Engine: every tile gets two fixed, seeded numbers.
   size_factor:             # how big its houses are; shares the town's house demand
-    low: 0.8               # (normalised so the tiles always add up to the town total)
+    low: 0.8               # (normalized so the tiles always add up to the town total)
     high: 1.2
     seed: 2026
   panel_kw_per_home:       # rooftop solar on its roofs, kW DC per home
@@ -173,7 +173,7 @@ house_tiles:
     high: 7.0
     seed: 2027
   feeder:
-    from: substation       # the neighbourhood bus starts here...
+    from: substation       # the neighborhood bus starts here...
     row: 14                # ...runs along this row, and drops down each column of tiles
 
 # Power lines: a radial tree (one path from the substation to every building).

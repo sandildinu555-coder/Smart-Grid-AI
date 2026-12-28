@@ -41,7 +41,7 @@ def test_clear_sky_index_is_measured_over_clear_and_capped():
     k = clear_sky_index(np.array([0.0, 5.0, 450.0, 1200.0, 0.0]), np.array([0.0, 10.0, 900.0, 1000.0, 0.0]))
     assert k[2] == pytest.approx(0.5)
     assert k[3] == 1.0                                     # never above clear sky
-    assert k[1] == pytest.approx(0.5)                      # too dim to trust: borrows its neighbour
+    assert k[1] == pytest.approx(0.5)                      # too dim to trust: borrows its neighbor
 
 
 def test_a_missing_dataset_says_how_to_build_it(tmp_path):

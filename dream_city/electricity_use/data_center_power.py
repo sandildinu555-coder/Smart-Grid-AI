@@ -19,7 +19,7 @@ water, the chiller can rest: "free cooling", COP = infinity, cooling = 0 kW.
 
 Why a formula and not the demand model: this is physics we can write down,
 with every number in dream_city/settings/city.yaml (data_center:). The demand MLP is only
-for human behaviour that has no formula.
+for human behavior that has no formula.
 
 Every function works on one number or a NumPy array. Engine side: never imports Pygame.
 """

@@ -1,14 +1,13 @@
 """The Virtual City Engine: Dream City's weather and electricity, hour by hour.
 
-Built in steps (docs/walkthrough.md):
-  step 1  ReplayWeather: real Houston hours from the Dream City dataset
-          (dream_city/data_to_train_the_city/clean_dataset/), at any moment
-  step 2  tile_hour: every house tile's demand, rooftop solar and net load
-  step 4  VirtualCityEngine: the whole town per hour, weather overrides
-  step 5  generate mode: weather from weather_generator.GeneratedWeather
-  7B      two more overrides for the what-if (bridge/control_room/what_if.py): a
-          temperature OFFSET and SNOW (which covers the solar panels)
+  ReplayWeather      real Houston hours from the Dream City dataset
+                     (dream_city/data_to_train_the_city/clean_dataset/), at any moment
+  tile_hour          every house tile's demand, rooftop solar and net load
+  VirtualCityEngine  the whole town per hour, with weather overrides. Two of them exist
+                     for the what-if (bridge/control_room/what_if.py): a temperature
+                     OFFSET and SNOW (which covers the solar panels)
 
+Generate mode takes its weather from weather_generator.GeneratedWeather instead.
 Engine side: never imports Pygame.
 """
 
@@ -114,15 +113,15 @@ class ReplayWeather:
 
 
 # ======================================================================
-# Step 2: every house tile's demand, rooftop solar and net load
+# Every house tile's demand, rooftop solar and net load
 # ======================================================================
 
 def tile_hour(tiles, fleet, hour_weather, town_houses_kw: float) -> pd.DataFrame:
     """One hour, one row per tile: demand, rooftop solar and net load, in kW.
 
     tiles           dream_city.electricity_use.house_tiles.HouseTiles (shares and panel sizes)
-    fleet           solar.rooftop_solar.RooftopSolarFleet for the same tiles
-    hour_weather    solar.rooftop_solar.weather_for_hour(...) for this hour
+    fleet           dream_city.solar_panels.rooftop_solar.RooftopSolarFleet for the same tiles
+    hour_weather    dream_city.solar_panels.rooftop_solar.weather_for_hour(...) for this hour
     town_houses_kw  the town's total house demand this hour
 
     net = demand - solar: positive means the tile draws from the grid,
@@ -136,13 +135,13 @@ def tile_hour(tiles, fleet, hour_weather, town_houses_kw: float) -> pd.DataFrame
 
 
 # ======================================================================
-# Step 4: the Virtual City Engine
+# The Virtual City Engine
 # ======================================================================
 
 WEATHER_COLUMNS = ("temp_c", "humidity_pct", "precip_mm", "cloud_pct", "solar_w_m2", "wind_m_s")
 SLIDER_COLUMNS = {"temperature": "temp_c", "cloud": "cloud_pct", "rain": "precip_mm", "wind": "wind_m_s",
                   "temperature_offset": "temp_offset_c", "snow": "snow_cm_h"}
-# Overrides that are not a dataset column (Stage 7B, the what-if):
+# Overrides that are not a dataset column (used by the what-if):
 #   temp_offset_c  added to every hour's temperature, so nights stay cooler than afternoons
 #   snow_cm_h      snowfall held at this rate (cm of snow per hour)
 EXTRA_OVERRIDES = ("temp_offset_c", "snow_cm_h")
@@ -412,7 +411,7 @@ class VirtualCityEngine:
         """This hour's rain (mm/h), snow (cm/h) and the share of the panels under snow.
 
         No override: what falls is split by the temperature (all snow at or below 0 C,
-        all rain from 2 C: core.conditions.split_precipitation).
+        all rain from 2 C: live_weather.split_precipitation).
         A RAIN override stays rain (below 0 C that is freezing rain, as in Houston's
         February 2021 and 2023 ice storms). A SNOW override is snow only where it is
         cold enough: in warmer hours the same water falls as rain.
@@ -433,7 +432,7 @@ class VirtualCityEngine:
         # ASSUMPTION: panels under falling snow are covered in proportion to the snowfall, fully
         # from 1 cm/h (NREL, Marion et al. 2013: dream_city/settings/solar.yaml snow_model.bury_above_cm_per_h).
         # WHY nothing slides off: the what-if holds the snow for every hour, so a new layer keeps
-        # falling; a covered panel gives almost nothing, because a centimetre or two of snow blocks
+        # falling; a covered panel gives almost nothing, because a centimeter or two of snow blocks
         # nearly all the light. Only an override covers panels: the recorded and generated years
         # keep their own sunlight (Houston's real snow hours are already in it).
         cover = 0.0

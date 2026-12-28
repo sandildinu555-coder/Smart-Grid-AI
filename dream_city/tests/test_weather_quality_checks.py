@@ -1,4 +1,4 @@
-"""Judging generated weather: the climate statistics (step 5)."""
+"""Judging generated weather: the climate statistics."""
 
 import numpy as np
 import pandas as pd

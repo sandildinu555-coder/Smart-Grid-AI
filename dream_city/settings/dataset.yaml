@@ -67,6 +67,6 @@ facilities:
     ercot_profile: BUSMEDLF    # office hours plus a steady base load
   - id: mall
     cbecs_row: Strip shopping center
-    area_ft2: 120000           # neighbourhood strip center, not a regional mall
+    area_ft2: 120000           # neighborhood strip center, not a regional mall
     kwh_per_ft2_year: 20.6
     ercot_profile: BUSMEDLF    # open long hours, 7 days a week

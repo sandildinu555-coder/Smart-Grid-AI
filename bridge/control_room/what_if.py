@@ -1,4 +1,4 @@
-"""The WHAT-IF: "what would the last 24 hours have looked like with other weather?" (Stage 7B)
+"""The WHAT-IF: "what would the last 24 hours have looked like with other weather?"
 
 The REAL simulation (the City tab, the Control Panel, the brain log) is never
 touched. A what-if is a COPY of the world plus a COPY of the brain:
