@@ -605,9 +605,8 @@ The five commands in [Quick start, step 3](#3-quick-start) rebuild the data and 
 | Document | What it covers |
 | --- | --- |
 | [docs/Smart-Grid-AI-Project-Guide.pdf](docs/Smart-Grid-AI-Project-Guide.pdf) | the Project Guide: the whole project explained for general readers, no background needed |
-| [docs/walkthrough.md](docs/walkthrough.md) | a guided tour of how the town was built, step by step, with questions and exercises |
+| [docs/walkthrough.md](docs/walkthrough.md) | How I built and tested Dream City, from hourly data to weather generation, including model limitations |
 | [docs/decisions.md](docs/decisions.md) | every design decision and the reason for it |
-| [docs/learning_log.md](docs/learning_log.md) | the lessons from each phase, in plain words |
 | [dream_city/data_to_train_the_city/README.md](dream_city/data_to_train_the_city/README.md) | the dataset: every column, source and convention |
 | [smart_grid_ai/nuclear_forecaster/report/forecast_report.md](smart_grid_ai/nuclear_forecaster/report/forecast_report.md) | how the forecaster was chosen, and how well it does on 2024 |
 | [notebooks/smart_grid_analysis.ipynb](notebooks/smart_grid_analysis.ipynb) | a Jupyter notebook: the data in xarray, the forecaster's 2024 results, and a test of a CUSUM fault detector, all run on the project's own code |
